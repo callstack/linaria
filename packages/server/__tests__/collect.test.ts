@@ -442,3 +442,41 @@ test.each([
   });
   expect(names).toEqual(expected);
 });
+
+test('puts keyframes used only by other rules into other', () => {
+  const css = dedent`
+    .linaria { animation: spin 1s; }
+    .other { animation: fade 1s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fade { to { opacity: 0; } }
+  `;
+  const { critical, other } = collect(html, css);
+
+  expect(critical).toBe(
+    '.linaria { animation: spin 1s; }\n@keyframes spin { to { transform: rotate(360deg); } }'
+  );
+  expect(other).toBe(
+    '.other { animation: fade 1s; }\n@keyframes fade { to { opacity: 0; } }'
+  );
+});
+
+test('keeps top-level at-rules without rules in other, in stylesheet order', () => {
+  const css = dedent`
+    @import url("theme.css");
+    @property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    .other { color: red; }
+    @counter-style thumbs { system: cyclic; symbols: "👍"; suffix: " "; }
+    .linaria { color: blue; }
+  `;
+  const { critical, other } = collect(html, css);
+
+  expect(critical).toBe('.linaria { color: blue; }');
+  expect(other).toBe(
+    [
+      '@import url("theme.css");',
+      "@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
+      '.other { color: red; }',
+      '@counter-style thumbs { system: cyclic; symbols: "👍"; suffix: " "; }',
+    ].join('\n')
+  );
+});

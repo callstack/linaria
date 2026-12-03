@@ -160,21 +160,55 @@ export default function collect(
     }
   });
 
+  // Names can appear anywhere in each shorthand, including after timing functions.
+  criticalNodes.forEach((node) => {
+    if (node.type !== 'rule' && node.type !== 'atrule') {
+      return;
+    }
+    node.walkDecls(/animation/, (decl) => {
+      postcss.list.comma(decl.value).forEach((animation) => {
+        postcss.list.space(animation).forEach((token) => {
+          animations.add(token);
+        });
+      });
+    });
+  });
+
   // Keyframes are looked up only where they used to stay in the stylesheet: in top-level at-rules that were not
   // handled. Top-level rules and handled at-rules leave the stylesheet with their contents.
   const keyframes: AtRule[] = [];
+  const otherCount = otherNodes.length;
   stylesheet.each((node) => {
     if (node.type !== 'atrule' || handledTopLevelAtRules.has(node)) {
       return;
     }
     if (node.name === 'keyframes') {
-      keyframes.push(node);
-    } else {
+      if (animations.has(node.params)) {
+        keyframes.push(node);
+      } else {
+        // Used only by other rules, or by none: other is served as a stylesheet of its own
+        otherNodes.push(node);
+      }
+    } else if (node.name !== 'font-face') {
+      let hasKeyframes = false;
       node.walkAtRules('keyframes', (rule) => {
-        keyframes.push(rule);
+        hasKeyframes = true;
+        if (animations.has(rule.params)) {
+          keyframes.push(rule);
+        }
       });
+      // At-rules without rules of their own (@import, @property, @counter-style...) are not visited by walkRules
+      if (!hasKeyframes) {
+        otherNodes.push(node);
+      }
     }
   });
+  if (otherNodes.length > otherCount) {
+    // Rules were collected first; put the at-rules back in their place in the stylesheet
+    otherNodes.sort(
+      (a, b) => (a.source?.start?.offset ?? 0) - (b.source?.start?.offset ?? 0)
+    );
+  }
 
   // Detach all top-level nodes at once, so `append` does not remove them from the stylesheet one by one
   stylesheet.removeAll();
@@ -183,26 +217,15 @@ export default function collect(
   critical.append(criticalNodes);
   other.append(otherNodes);
 
-  critical.walkDecls(/animation/, (decl) => {
-    // Names can appear anywhere in each shorthand, including after timing functions.
-    postcss.list.comma(decl.value).forEach((animation) => {
-      postcss.list.space(animation).forEach((token) => {
-        animations.add(token);
-      });
-    });
-  });
-
   keyframes.forEach((rule) => {
-    if (animations.has(rule.params)) {
-      // After two or more critical nodes, keyframes take the whitespace of the last one; after a single node they keep
-      // their own. Set here, because postcss 8.4 copies it on `append` and postcss 8.5.19+ keeps that of a detached node
-      const { first, last } = critical;
-      if (last && last !== first) {
-        // eslint-disable-next-line no-param-reassign
-        rule.raws.before = last.raws.before;
-      }
-      critical.append(rule);
+    // After two or more critical nodes, keyframes take the whitespace of the last one; after a single node they keep
+    // their own. Set here, because postcss 8.4 copies it on `append` and postcss 8.5.19+ keeps that of a detached node
+    const { first, last } = critical;
+    if (last && last !== first) {
+      // eslint-disable-next-line no-param-reassign
+      rule.raws.before = last.raws.before;
     }
+    critical.append(rule);
   });
 
   // The first node still has the whitespace that preceded it in the stylesheet
