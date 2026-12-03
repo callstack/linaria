@@ -347,6 +347,18 @@ const selectorsOf = (css: string) => {
   return selectors;
 };
 
+test.each(['class="hero"', "class='hero'", 'class=hero'])(
+  'collects critical CSS for %s',
+  (attribute) => {
+    const markup = `<main class="shell"><h1 ${attribute}>Headline</h1></main>`;
+    const css = '.shell {}\n.hero {}\n.unrelated {}';
+
+    const { critical, other } = collect(markup, css);
+    expect(selectorsOf(critical)).toEqual(['.shell', '.hero']);
+    expect(selectorsOf(other)).toEqual(['.unrelated']);
+  }
+);
+
 test('splits rules of an at-rule between critical and other', () => {
   const css = dedent`
     @media (min-width: 600px) {
