@@ -145,8 +145,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/core
       '@wyw-in-js/vite':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1))
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1))
       astro:
         specifier: ^7.4.7
         version: 7.4.7(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1)
@@ -167,8 +167,8 @@ importers:
         version: link:../../website
     devDependencies:
       '@wyw-in-js/esbuild':
-        specifier: 2.7.2
-        version: 2.7.2(esbuild@0.28.1)(typescript@5.9.3)
+        specifier: 2.8.0
+        version: 2.8.0(esbuild@0.28.1)(typescript@5.9.3)
       esbuild:
         specifier: ^0.28.1
         version: 0.28.1
@@ -198,8 +198,8 @@ importers:
         specifier: ^15.2.1
         version: 15.2.1(rollup@4.68.8)
       '@wyw-in-js/rollup':
-        specifier: 2.7.2
-        version: 2.7.2(rollup@4.68.8)(typescript@5.9.3)
+        specifier: 2.8.0
+        version: 2.8.0(rollup@4.68.8)(typescript@5.9.3)
       rollup:
         specifier: ^4.59.0
         version: 4.68.8
@@ -220,8 +220,8 @@ importers:
         specifier: ^4.7.0
         version: 4.7.0(vite@6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1))
       '@wyw-in-js/vite':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1))
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1))
       vite:
         specifier: ^6.4.5
         version: 6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1)
@@ -232,8 +232,8 @@ importers:
         specifier: workspace:^
         version: link:../../packages/core
       '@wyw-in-js/vite':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1))
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1))
       babel-preset-solid:
         specifier: ^1.6.2
         version: 1.6.3(@babel/core@7.29.7)
@@ -272,8 +272,8 @@ importers:
         specifier: ^7.29.6
         version: 7.29.7
       '@wyw-in-js/webpack-loader':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)(webpack@5.104.1)
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)(webpack@5.104.1)
       babel-loader:
         specifier: ^9.1.0
         version: 9.1.0(@babel/core@7.29.7)(webpack@5.104.1)
@@ -308,11 +308,11 @@ importers:
         specifier: workspace:^
         version: link:../react
       '@wyw-in-js/processor-utils':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
       '@wyw-in-js/shared':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
       known-css-properties:
         specifier: ^0.24.0
         version: 0.24.0
@@ -336,8 +336,8 @@ importers:
   packages/core:
     dependencies:
       '@wyw-in-js/processor-utils':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
     devDependencies:
       '@types/node':
         specifier: ^17.0.39
@@ -407,11 +407,11 @@ importers:
         specifier: workspace:^
         version: link:../core
       '@wyw-in-js/processor-utils':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
       '@wyw-in-js/shared':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
       minimatch:
         specifier: ^11.0.8
         version: 11.0.10
@@ -451,11 +451,11 @@ importers:
   packages/stylelint:
     dependencies:
       '@wyw-in-js/shared':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
       '@wyw-in-js/transform':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)
     devDependencies:
       '@types/node':
         specifier: ^17.0.39
@@ -482,11 +482,11 @@ importers:
         specifier: workspace:^
         version: link:../react
       '@wyw-in-js/shared':
-        specifier: 2.7.2
-        version: 2.7.2
+        specifier: 2.8.0
+        version: 2.8.0
       '@wyw-in-js/transform':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)
       dedent:
         specifier: ^1.5.1
         version: 1.5.1
@@ -580,11 +580,11 @@ importers:
         specifier: workspace:^
         version: link:../packages/stylelint
       '@wyw-in-js/babel-preset':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)
       '@wyw-in-js/webpack-loader':
-        specifier: 2.7.2
-        version: 2.7.2(typescript@5.9.3)(webpack@5.104.1)
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)(webpack@5.104.1)
       babel-loader:
         specifier: ^8.2.5
         version: 8.2.5(@babel/core@7.29.7)(webpack@5.104.1)
@@ -3958,42 +3958,42 @@ packages:
       webpack-dev-server:
         optional: true
 
-  '@wyw-in-js/babel-preset@2.7.2':
-    resolution: {integrity: sha512-WmNo8PMJr+s6786L0UOf0hgItw7GKXDEKDYyy/Nn8lhMdJrjshn43LaQjsFGPHsrCaOR0LpiDcTLq9i2v+1RwQ==}
+  '@wyw-in-js/babel-preset@2.8.0':
+    resolution: {integrity: sha512-K1vqWJt4VbPnQg4OvHTg4Pz9O0C56eu2Xo7S2RFZklf7jw43LVWCCPi0hRuNffJBAYy7Xt9b6V0dyP9dYhrA5A==}
     engines: {node: '>=22.0.0'}
 
-  '@wyw-in-js/esbuild@2.7.2':
-    resolution: {integrity: sha512-tsFHJefyhKOvA/NVyXob2IPoh0gKmTbC+EtfaUYviTjFkbKOqe2NTg6KkBPSqkQn7D8Pc0s/SA4nDfzIp9/8VQ==}
+  '@wyw-in-js/esbuild@2.8.0':
+    resolution: {integrity: sha512-QoIxt6+EvjE+2E82SD+0sY8vpX0ERo6X4Vd8XzmIlLigZL1BUpdOMjAACuzIyxVPwf/fCNzSZXYzOjLA7WE5tw==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       esbuild: '>=0.12.0'
 
-  '@wyw-in-js/processor-utils@2.7.2':
-    resolution: {integrity: sha512-xfQ8IBEjLmwiIiUQKL1CXjyajQ6UBxtkVfnnjSIbJcns4KfFQo+8Yt+yDNtsHMBs9tBUPUYFL2Ff9Cg+2w1bqQ==}
+  '@wyw-in-js/processor-utils@2.8.0':
+    resolution: {integrity: sha512-9FF8InKOExWnFYjKxgWn5DMXb24yeh7pzn2nWLfBSU+y8dW+Tr/PZJoTLWZr+SFpkqxdf6i3N3LK5a707qimPg==}
     engines: {node: '>=22.0.0'}
 
-  '@wyw-in-js/rollup@2.7.2':
-    resolution: {integrity: sha512-oycLE9Z0cSY3zcoWVpYbZkB84sK9eHzpdDhu7Y6HR1bVJTns7fDouyzC9vEFqSG6ova1BQxbi1rQK4znrjDzhA==}
+  '@wyw-in-js/rollup@2.8.0':
+    resolution: {integrity: sha512-7AxTKsEfAXf2RjgeeNVTwDEcBpmVZtSzsjCbHHfgSMgMwokyU6r7o1v//l8rNhT2qQj/ZJRFLoKgfY4yFJkTyQ==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       rollup: 1.20.0||^2.0.0||^3.0.0||^4.0.0
 
-  '@wyw-in-js/shared@2.7.2':
-    resolution: {integrity: sha512-QDrFmDU7Q/jVKWoUrx5OFsANQP84c5NFT/bL9jy+iALh1FKcgyQMTHW+FD/m3/UEnY4nnly/kYY+okHx7/1G1g==}
+  '@wyw-in-js/shared@2.8.0':
+    resolution: {integrity: sha512-lxvwgwVNA7AOvi+B0XFndGaSCpzuTr1+DmzQPyggFd0voLr0HXOzB+HN7aFePAD/XUaQzq+gj3wuIAGyjnrh/A==}
     engines: {node: '>=22.0.0'}
 
-  '@wyw-in-js/transform@2.7.2':
-    resolution: {integrity: sha512-L7SA59irI6mj2Q9FcJZIHsRPCFxf1sVBVBFzfIHh5k0QI+cNtaOmwcsR076rAvw7vdsI78S+UmP3VMshr3ljLQ==}
+  '@wyw-in-js/transform@2.8.0':
+    resolution: {integrity: sha512-ARZOlKGtuStet04R29KAP34gGCJTEkd7fzKZIMuUmoFmQGVjRuMVusxHGm6QJLvZQEZ9cXKOdUWDb6/v2Lw2Mw==}
     engines: {node: '>=22.0.0'}
 
-  '@wyw-in-js/vite@2.7.2':
-    resolution: {integrity: sha512-TeHQsgs5mwykd0jWsJx0txZMi6XDQ+L4lput7wwyk0kRXnsLRC7Ryq8DE0IIe/w7arl2uwK19ftNnuT3t2hp1g==}
+  '@wyw-in-js/vite@2.8.0':
+    resolution: {integrity: sha512-5QTlMSOHCCeH79xHKedpxxebNhcChEeyCl9pxDHe9Zh0sBrBgEyu1thnBsrfHShq8WENSpfrUBQKHXcMUwdv+A==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       vite: '>=3.2.7'
 
-  '@wyw-in-js/webpack-loader@2.7.2':
-    resolution: {integrity: sha512-1m+bqjmzyrHhUm42Vfc+AuSe/XI8DgtdPLSmdvlym/xswvjhqXrDhZ0VZpX2GUyxSVTJ1Ob4aWu3gjsoPcM/ug==}
+  '@wyw-in-js/webpack-loader@2.8.0':
+    resolution: {integrity: sha512-eDtmepxxHsghMEN44sWSE0yDMiF7HyHw7Dz1e3M35Ln5b/NOaEk92tP7JCWmyFAFu0nEOLrX2XTetjCfcKRj3Q==}
     engines: {node: '>=22.0.0'}
     peerDependencies:
       webpack: ^5.76.0
@@ -5805,8 +5805,8 @@ packages:
   handle-thing@2.0.1:
     resolution: {integrity: sha512-9Qn4yBxelxoh2Ow62nP+Ka/kMnOXRi8BXnRaUwezLNhqelnN49xKz4F/dPP8OYLxLxq6JDtZb2i9XznUQbNPTg==}
 
-  happy-dom@20.10.6:
-    resolution: {integrity: sha512-6QD0ilzDDt93tX44y8tbmZdAcdTRYDhUP+Asgi6pC8Pp5IA3cvaZGyoVN/EGtlq9ziT65iPuBBn3ASLr6hCgVw==}
+  happy-dom@21.0.4:
+    resolution: {integrity: sha512-tFm+GaLBgo6o0awHnvHaNoraVo27qJ+2tZEtZ+cIa08hXbeitrxAJajLI05hsUy/2/YTKcUjQYzHe5mCcraLBw==}
     engines: {node: '>=20.0.0'}
 
   hard-rejection@2.1.0:
@@ -12764,21 +12764,21 @@ snapshots:
       webpack: 5.104.1(postcss@8.5.31)(webpack-cli@5.0.0)
       webpack-cli: 5.0.0(webpack@5.104.1)
 
-  '@wyw-in-js/babel-preset@2.7.2(typescript@5.9.3)':
+  '@wyw-in-js/babel-preset@2.8.0(typescript@5.9.3)':
     dependencies:
       '@babel/core': 7.29.7
-      '@wyw-in-js/shared': 2.7.2
-      '@wyw-in-js/transform': 2.7.2(typescript@5.9.3)
+      '@wyw-in-js/shared': 2.8.0
+      '@wyw-in-js/transform': 2.8.0(typescript@5.9.3)
     transitivePeerDependencies:
       - bufferutil
       - supports-color
       - typescript
       - utf-8-validate
 
-  '@wyw-in-js/esbuild@2.7.2(esbuild@0.28.1)(typescript@5.9.3)':
+  '@wyw-in-js/esbuild@2.8.0(esbuild@0.28.1)(typescript@5.9.3)':
     dependencies:
-      '@wyw-in-js/shared': 2.7.2
-      '@wyw-in-js/transform': 2.7.2(typescript@5.9.3)
+      '@wyw-in-js/shared': 2.8.0
+      '@wyw-in-js/transform': 2.8.0(typescript@5.9.3)
       esbuild: 0.28.1
       oxc-transform: 0.131.0
     transitivePeerDependencies:
@@ -12787,17 +12787,17 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wyw-in-js/processor-utils@2.7.2':
+  '@wyw-in-js/processor-utils@2.8.0':
     dependencies:
-      '@wyw-in-js/shared': 2.7.2
+      '@wyw-in-js/shared': 2.8.0
     transitivePeerDependencies:
       - supports-color
 
-  '@wyw-in-js/rollup@2.7.2(rollup@4.68.8)(typescript@5.9.3)':
+  '@wyw-in-js/rollup@2.8.0(rollup@4.68.8)(typescript@5.9.3)':
     dependencies:
       '@rollup/pluginutils': 5.4.0(rollup@4.68.8)
-      '@wyw-in-js/shared': 2.7.2
-      '@wyw-in-js/transform': 2.7.2(typescript@5.9.3)
+      '@wyw-in-js/shared': 2.8.0
+      '@wyw-in-js/transform': 2.8.0(typescript@5.9.3)
       rollup: 4.68.8
     transitivePeerDependencies:
       - bufferutil
@@ -12805,7 +12805,7 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wyw-in-js/shared@2.7.2':
+  '@wyw-in-js/shared@2.8.0':
     dependencies:
       debug: 4.4.3
       find-up: 5.0.0
@@ -12813,15 +12813,15 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@wyw-in-js/transform@2.7.2(typescript@5.9.3)':
+  '@wyw-in-js/transform@2.8.0(typescript@5.9.3)':
     dependencies:
       '@jridgewell/remapping': 2.3.5
       '@jridgewell/trace-mapping': 0.3.31
-      '@wyw-in-js/processor-utils': 2.7.2
-      '@wyw-in-js/shared': 2.7.2
+      '@wyw-in-js/processor-utils': 2.8.0
+      '@wyw-in-js/shared': 2.8.0
       cosmiconfig: 8.3.6(typescript@5.9.3)
-      happy-dom: 20.10.6
-      minimatch: 11.0.10
+      happy-dom: 21.0.4
+      minimatch: 11.0.9
       oxc-parser: 0.131.0
       oxc-resolver: 11.21.3
       oxc-transform: 0.131.0
@@ -12834,10 +12834,10 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wyw-in-js/vite@2.7.2(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1))':
+  '@wyw-in-js/vite@2.8.0(typescript@5.9.3)(vite@6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1))':
     dependencies:
-      '@wyw-in-js/shared': 2.7.2
-      '@wyw-in-js/transform': 2.7.2(typescript@5.9.3)
+      '@wyw-in-js/shared': 2.8.0
+      '@wyw-in-js/transform': 2.8.0(typescript@5.9.3)
       vite: 6.4.5(@types/node@26.6.6)(jiti@2.6.1)(lightningcss@1.33.0)(terser@5.49.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - bufferutil
@@ -12845,10 +12845,10 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wyw-in-js/vite@2.7.2(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1))':
+  '@wyw-in-js/vite@2.8.0(typescript@5.9.3)(vite@8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1))':
     dependencies:
-      '@wyw-in-js/shared': 2.7.2
-      '@wyw-in-js/transform': 2.7.2(typescript@5.9.3)
+      '@wyw-in-js/shared': 2.8.0
+      '@wyw-in-js/transform': 2.8.0(typescript@5.9.3)
       vite: 8.3.5(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.49.0)(yaml@2.9.1)
     transitivePeerDependencies:
       - bufferutil
@@ -12856,10 +12856,10 @@ snapshots:
       - typescript
       - utf-8-validate
 
-  '@wyw-in-js/webpack-loader@2.7.2(typescript@5.9.3)(webpack@5.104.1)':
+  '@wyw-in-js/webpack-loader@2.8.0(typescript@5.9.3)(webpack@5.104.1)':
     dependencies:
-      '@wyw-in-js/shared': 2.7.2
-      '@wyw-in-js/transform': 2.7.2(typescript@5.9.3)
+      '@wyw-in-js/shared': 2.8.0
+      '@wyw-in-js/transform': 2.8.0(typescript@5.9.3)
       webpack: 5.104.1(postcss@8.5.31)(webpack-cli@5.0.0)
     transitivePeerDependencies:
       - bufferutil
@@ -15021,7 +15021,7 @@ snapshots:
 
   handle-thing@2.0.1: {}
 
-  happy-dom@20.10.6:
+  happy-dom@21.0.4:
     dependencies:
       '@types/node': 26.1.1
       '@types/whatwg-mimetype': 3.0.2

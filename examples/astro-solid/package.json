@@ -8,7 +8,7 @@
     "@astrojs/solid-js": "^7.1.2",
     "@babel/core": "^7.29.6",
     "@linaria/core": "workspace:^",
-    "@wyw-in-js/vite": "2.7.2",
+    "@wyw-in-js/vite": "2.8.0",
     "astro": "^7.4.7",
     "solid-js": "^1.9.17",
     "vite": "^8.3.5",
