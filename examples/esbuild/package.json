@@ -7,7 +7,7 @@
     "linaria-website": "workspace:^"
   },
   "devDependencies": {
-    "@wyw-in-js/esbuild": "2.7.2",
+    "@wyw-in-js/esbuild": "2.8.0",
     "esbuild": "^0.28.1"
   },
   "scripts": {

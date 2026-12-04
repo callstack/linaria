@@ -447,7 +447,7 @@ CSS:
   color: foo;
 }
 
-Dependencies: ./__fixtures__/re-exports, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/re-exports/constants, ./__fixtures__/bar
+Dependencies: ./__fixtures__/re-exports/index, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/bar, ./__fixtures__/re-exports/constants
 
 `;
 
@@ -468,7 +468,7 @@ CSS:
   color: bar;
 }
 
-Dependencies: ./__fixtures__/re-exports, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/re-exports/constants, ./__fixtures__/bar
+Dependencies: ./__fixtures__/re-exports/index, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/bar, ./__fixtures__/re-exports/constants
 
 `;
 
@@ -489,7 +489,7 @@ CSS:
   color: bar1;
 }
 
-Dependencies: ./__fixtures__/re-exports, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/re-exports/constants, ./__fixtures__/bar
+Dependencies: ./__fixtures__/re-exports/index, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/bar
 
 `;
 
@@ -510,7 +510,7 @@ CSS:
   color: bar2;
 }
 
-Dependencies: ./__fixtures__/re-exports, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/re-exports/constants, ./__fixtures__/bar
+Dependencies: ./__fixtures__/re-exports/index, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/bar
 
 `;
 
@@ -552,7 +552,7 @@ CSS:
   color: bar2;
 }
 
-Dependencies: ./__fixtures__/re-exports, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/re-exports/constants, ./__fixtures__/bar
+Dependencies: ./__fixtures__/re-exports/index, ./__fixtures__/re-exports/empty, ./__fixtures__/re-exports/foo, ./__fixtures__/bar
 
 `;
 
