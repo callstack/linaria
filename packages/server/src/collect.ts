@@ -24,12 +24,13 @@ const extractClassesFromHtml = (
   ignoredClasses: string[]
 ): RegExp => {
   const htmlClasses = new Set<string>();
-  const regex = /\s+class="([^"]+)"/gm;
+  const regex = /\s+class=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`]+))/g;
   let match = regex.exec(html);
   const ignoredClassesDeduped = new Set(ignoredClasses);
 
   while (match !== null) {
-    match[1].split(' ').forEach((className) => {
+    const classAttribute = match[1] ?? match[2] ?? match[3];
+    classAttribute.split(' ').forEach((className) => {
       // eslint-disable-next-line no-param-reassign
       className = escapeRegex(className);
       if (className !== '' && !ignoredClassesDeduped.has(className)) {
