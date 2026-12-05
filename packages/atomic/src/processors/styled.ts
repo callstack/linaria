@@ -16,7 +16,7 @@ export default class AtomicStyledProcessor extends StyledProcessor {
   #classes: string | undefined;
 
   private get classes(): string {
-    if (this.#classes) {
+    if (typeof this.#classes !== 'undefined') {
       return this.#classes;
     }
 
