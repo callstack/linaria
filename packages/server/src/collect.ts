@@ -39,6 +39,9 @@ const extractClassesFromHtml = (
     match = regex.exec(html);
   }
 
+  // An empty pattern matches every selector, so with no classes in the HTML nothing may match
+  if (htmlClasses.size === 0) return /(?!)/;
+
   // No `g` flag: `test` must not carry `lastIndex` over from one selector to the next
   return new RegExp(Array.from(htmlClasses).join('|'), 'm');
 };
