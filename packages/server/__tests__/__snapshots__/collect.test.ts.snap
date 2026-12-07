@@ -53,7 +53,12 @@ exports[`classname in @rule critical 1`] = `
 `;
 
 exports[`classname in @rule other 1`] = `
-"@supports (object-fit: cover) {
+"@keyframes() {
+  .linaria {
+  }
+}
+
+@supports (object-fit: cover) {
   .other {
   }
 }
@@ -86,6 +91,10 @@ exports[`classname in @rule other 1`] = `
   }
 }
 @page() {
+  .other {
+  }
+}
+@keyframes() {
   .other {
   }
 }
