@@ -442,3 +442,17 @@ test.each([
   });
   expect(names).toEqual(expected);
 });
+
+test.each([
+  ['a tab', 'other\tlinaria'],
+  ['a newline', 'other\nlinaria'],
+  ['multiple spaces and a line break', 'other  \n  linaria'],
+])('collects classes separated by %s in the class attribute', (_, value) => {
+  const css = `
+    .linaria { color: red; }
+    .lonely { color: blue; }
+  `;
+  const { critical } = collect(`<div class="${value}"></div>`, css);
+  expect(critical).toContain('.linaria');
+  expect(critical).not.toContain('.lonely');
+});

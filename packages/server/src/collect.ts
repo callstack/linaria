@@ -29,7 +29,7 @@ const extractClassesFromHtml = (
   const ignoredClassesDeduped = new Set(ignoredClasses);
 
   while (match !== null) {
-    match[1].split(' ').forEach((className) => {
+    match[1].split(/\s+/).forEach((className) => {
       // eslint-disable-next-line no-param-reassign
       className = escapeRegex(className);
       if (className !== '' && !ignoredClassesDeduped.has(className)) {
