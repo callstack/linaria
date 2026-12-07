@@ -359,6 +359,17 @@ test.each(['class="hero"', "class='hero'", 'class=hero'])(
   }
 );
 
+test('does not take escaped quotes in serialized HTML for an unquoted class', () => {
+  // HTML in a JSON string, as in data passed to the client for hydration
+  const markup =
+    '<main class="shell"></main><script>{"html":"<a class=\\"md:flex\\">"}</script>';
+  const css = '.shell {}\n.md\\:flex {}';
+
+  const { critical, other } = collect(markup, css);
+  expect(critical).toBe('.shell {}');
+  expect(other).toBe('.md\\:flex {}');
+});
+
 test('splits rules of an at-rule between critical and other', () => {
   const css = dedent`
     @media (min-width: 600px) {
