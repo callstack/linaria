@@ -1381,6 +1381,41 @@ describe('strategy shaker', () => {
     expect(metadata).toMatchSnapshot();
   });
 
+  it('compiles atomic styled with empty css', async () => {
+    const { code } = await transform(
+      dedent`
+    import { styled } from '@linaria/atomic';
+
+    const Component = styled.div\`\`;
+
+    console.log(Component);
+      `,
+      [evaluator]
+    );
+
+    expect(code).toMatch(/class: "Component_[a-z0-9]+"/);
+    expect(code).toContain('atomic: true');
+  });
+
+  it('compiles atomic styled with only keyframes', async () => {
+    const { code, cssText } = await transform(
+      dedent`
+    import { styled } from '@linaria/atomic';
+
+    const Component = styled.div\`
+      @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+    \`;
+
+    console.log(Component);
+      `,
+      [evaluator]
+    );
+
+    expect(code).toMatch(/class: "Component_[a-z0-9]+"/);
+    expect(code).toContain('atomic: true');
+    expect(cssText).toContain('@keyframes fade');
+  });
+
   it('compiles atomic css with unique atoms based on key value pairs', async () => {
     const { code, metadata } = await transform(
       dedent`
