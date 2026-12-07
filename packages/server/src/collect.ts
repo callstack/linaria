@@ -197,8 +197,10 @@ export default function collect(
           keyframes.push(rule);
         }
       });
-      // At-rules without rules of their own (@import, @property, @counter-style...) are not visited by walkRules
-      if (!hasKeyframes) {
+      // At-rules without rules of their own (@import, @property, @counter-style...) are not visited by walkRules.
+      // At-rules whose nested at-rules were all moved out are left with comments at most: there is nothing to keep.
+      const isEmptied = node.nodes?.every((child) => child.type === 'comment');
+      if (!hasKeyframes && !isEmptied) {
         otherNodes.push(node);
       }
     }
@@ -235,6 +237,9 @@ export default function collect(
   if (other.first) {
     other.first.raws.before = '';
   }
+  // A statement at-rule (@import, @layer a, b...) can be the last node: keep its semicolon
+  critical.raws.semicolon = true;
+  other.raws.semicolon = true;
 
   return {
     critical: critical.toString(),

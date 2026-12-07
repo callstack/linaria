@@ -480,3 +480,21 @@ test('keeps top-level at-rules without rules in other, in stylesheet order', () 
     ].join('\n')
   );
 });
+
+test('does not put at-rules emptied by nested at-rules into other', () => {
+  const css = dedent`
+    @media (min-width: 1px) {
+      /* grid */
+      @supports (display: grid) { .linaria { color: red; } }
+    }
+  `;
+  const { other } = collect(html, css);
+
+  expect(other).toBe('');
+});
+
+test('ends a statement at-rule with a semicolon when it is the last in other', () => {
+  const { other } = collect(html, '@import url("theme.css");');
+
+  expect(other).toBe('@import url("theme.css");');
+});
