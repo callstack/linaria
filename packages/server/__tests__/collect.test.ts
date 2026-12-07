@@ -347,6 +347,29 @@ const selectorsOf = (css: string) => {
   return selectors;
 };
 
+test.each(['class="hero"', "class='hero'", 'class=hero'])(
+  'collects critical CSS for %s',
+  (attribute) => {
+    const markup = `<main class="shell"><h1 ${attribute}>Headline</h1></main>`;
+    const css = '.shell {}\n.hero {}\n.unrelated {}';
+
+    const { critical, other } = collect(markup, css);
+    expect(selectorsOf(critical)).toEqual(['.shell', '.hero']);
+    expect(selectorsOf(other)).toEqual(['.unrelated']);
+  }
+);
+
+test('does not take escaped quotes in serialized HTML for an unquoted class', () => {
+  // HTML in a JSON string, as in data passed to the client for hydration
+  const markup =
+    '<main class="shell"></main><script>{"html":"<a class=\\"md:flex\\">"}</script>';
+  const css = '.shell {}\n.md\\:flex {}';
+
+  const { critical, other } = collect(markup, css);
+  expect(critical).toBe('.shell {}');
+  expect(other).toBe('.md\\:flex {}');
+});
+
 test('splits rules of an at-rule between critical and other', () => {
   const css = dedent`
     @media (min-width: 600px) {
@@ -456,3 +479,59 @@ test.each([
     expect(other).toContain('.lotus');
   }
 );
+
+test('puts keyframes used only by other rules into other', () => {
+  const css = dedent`
+    .linaria { animation: spin 1s; }
+    .other { animation: fade 1s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fade { to { opacity: 0; } }
+  `;
+  const { critical, other } = collect(html, css);
+
+  expect(critical).toBe(
+    '.linaria { animation: spin 1s; }\n@keyframes spin { to { transform: rotate(360deg); } }'
+  );
+  expect(other).toBe(
+    '.other { animation: fade 1s; }\n@keyframes fade { to { opacity: 0; } }'
+  );
+});
+
+test('keeps top-level at-rules without rules in other, in stylesheet order', () => {
+  const css = dedent`
+    @import url("theme.css");
+    @property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+    .other { color: red; }
+    @counter-style thumbs { system: cyclic; symbols: "👍"; suffix: " "; }
+    .linaria { color: blue; }
+  `;
+  const { critical, other } = collect(html, css);
+
+  expect(critical).toBe('.linaria { color: blue; }');
+  expect(other).toBe(
+    [
+      '@import url("theme.css");',
+      "@property --angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }",
+      '.other { color: red; }',
+      '@counter-style thumbs { system: cyclic; symbols: "👍"; suffix: " "; }',
+    ].join('\n')
+  );
+});
+
+test('does not put at-rules emptied by nested at-rules into other', () => {
+  const css = dedent`
+    @media (min-width: 1px) {
+      /* grid */
+      @supports (display: grid) { .linaria { color: red; } }
+    }
+  `;
+  const { other } = collect(html, css);
+
+  expect(other).toBe('');
+});
+
+test('ends a statement at-rule with a semicolon when it is the last in other', () => {
+  const { other } = collect(html, '@import url("theme.css");');
+
+  expect(other).toBe('@import url("theme.css");');
+});
