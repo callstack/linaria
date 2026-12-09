@@ -1,5 +1,19 @@
 # Change Log
 
+## 8.5.0
+
+### Patch Changes
+
+- Updated dependencies [fc83fa3]
+- Updated dependencies [32c817d]
+- Updated dependencies [d1a5488]
+- Updated dependencies [84377f9]
+- Updated dependencies [d8e1bfe]
+- Updated dependencies [2dcf661]
+  - @linaria/server@8.5.0
+  - @linaria/core@8.5.0
+  - @linaria/react@8.5.0
+
 ## 8.4.0
 
 ### Patch Changes

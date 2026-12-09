@@ -1,5 +1,15 @@
 # Change Log
 
+## 8.5.0
+
+### Patch Changes
+
+- fc83fa3: Split the HTML `class` attribute on tabs and line breaks too, not only spaces, when collecting critical CSS.
+- 32c817d: Fix `collect` marking all class-based CSS as critical when the HTML has no usable class names.
+- d1a5488: `collect` keeps every at-rule that encloses a rule in a nested at-rule, in `critical` and in `other`, instead of moving the nested at-rule out of the at-rules around it.
+- 84377f9: `collect` keeps keyframes that no critical rule uses, and top-level at-rules without rules (`@import`, `@property`, `@counter-style`…), in `other` instead of dropping them.
+- d8e1bfe: Include classes from single-quoted and unquoted HTML attributes when collecting critical CSS.
+
 ## 8.4.0
 
 ### Patch Changes
