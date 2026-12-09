@@ -1,4 +1,5 @@
 import dedent from 'dedent';
+import type { AtRule } from 'postcss';
 import postcss from 'postcss';
 import * as postcssPlugin from 'prettier/plugins/postcss';
 import { format } from 'prettier/standalone';
@@ -514,6 +515,89 @@ test('does not put at-rules emptied by nested at-rules into other', () => {
   const { other } = collect(html, css);
 
   expect(other).toBe('');
+});
+
+// Each rule with the at-rules that enclose it, outermost first
+const scopedSelectorsOf = (css: string) => {
+  const selectors: string[] = [];
+  postcss.parse(css).walkRules((rule) => {
+    const scope = [rule.selector];
+    let { parent } = rule;
+    while (parent?.type === 'atrule') {
+      const atRule = parent as AtRule;
+      scope.unshift(`@${atRule.name} ${atRule.params}`);
+      parent = atRule.parent;
+    }
+    selectors.push(scope.join(' > '));
+  });
+  return selectors;
+};
+
+describe('keeps the enclosing at-rules of a rule in a nested at-rule', () => {
+  test('in critical', async () => {
+    const css =
+      '@media (min-width: 1px) { @supports (display: grid) { .linaria { color: red; } } }';
+    const { critical, other } = collect(html, css);
+
+    expect(await prettyPrint(critical)).toBe(await prettyPrint(css));
+    expect(other).toBe('');
+  });
+
+  test('in other', async () => {
+    const css =
+      '@media (min-width: 1px) { @supports (display: grid) { .other { color: red; } } }';
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe('');
+    expect(await prettyPrint(other)).toBe(await prettyPrint(css));
+  });
+
+  test('when the rules of the nested at-rule are split', () => {
+    const css = dedent`
+      @media (min-width: 1px) {
+        @supports (display: grid) {
+          .linaria { color: red; }
+          .other { color: blue; }
+        }
+      }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(scopedSelectorsOf(critical)).toEqual([
+      '@media (min-width: 1px) > @supports (display: grid) > .linaria',
+    ]);
+    expect(scopedSelectorsOf(other)).toEqual([
+      '@media (min-width: 1px) > @supports (display: grid) > .other',
+    ]);
+  });
+
+  test('when the outer at-rule has rules of its own', () => {
+    const css = dedent`
+      @media (min-width: 1px) {
+        .linaria { color: red; }
+        @supports (display: grid) { .other { color: blue; } }
+      }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(scopedSelectorsOf(critical)).toEqual([
+      '@media (min-width: 1px) > .linaria',
+    ]);
+    expect(scopedSelectorsOf(other)).toEqual([
+      '@media (min-width: 1px) > @supports (display: grid) > .other',
+    ]);
+  });
+
+  test('three levels deep', () => {
+    const css =
+      '@media (min-width: 1px) { @supports (display: grid) { @layer base { .linaria { color: red; } } } }';
+    const { critical, other } = collect(html, css);
+
+    expect(scopedSelectorsOf(critical)).toEqual([
+      '@media (min-width: 1px) > @supports (display: grid) > @layer base > .linaria',
+    ]);
+    expect(other).toBe('');
+  });
 });
 
 test('ends a statement at-rule with a semicolon when it is the last in other', () => {
