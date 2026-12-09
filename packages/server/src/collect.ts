@@ -42,6 +42,9 @@ const extractClassesFromHtml = (
     match = regex.exec(html);
   }
 
+  // An empty pattern matches every selector, so with no classes in the HTML nothing may match
+  if (htmlClasses.size === 0) return /(?!)/;
+
   // No `g` flag: `test` must not carry `lastIndex` over from one selector to the next
   return new RegExp(Array.from(htmlClasses).join('|'), 'm');
 };
@@ -93,6 +96,33 @@ export default function collect(
   const otherNodes: ChildNode[] = [];
   const handledTopLevelAtRules = new Set<AtRule>();
 
+  // Whether an at-rule holds, at any depth, a rule that is not a keyframe selector
+  const hasRules = (atRule: AtRule): boolean =>
+    atRule.nodes?.some((child) =>
+      child.type === 'rule'
+        ? atRule.name !== 'keyframes'
+        : child.type === 'atrule' && hasRules(child)
+    ) ?? false;
+
+  // Removes from a clone of an at-rule the nodes that do not belong to one output. Nested at-rules with rules are
+  // split the same way, so a moved rule keeps every at-rule that encloses it; one emptied by the split is removed.
+  const keepOnly = (atRule: AtRule, keepCritical: boolean) => {
+    atRule.each((child: ChildNode) => {
+      if (
+        child.type === 'atrule' &&
+        child.name !== 'keyframes' &&
+        hasRules(child)
+      ) {
+        keepOnly(child, keepCritical);
+        if (!child.nodes?.length) {
+          child.remove();
+        }
+      } else if (isCritical(child) !== keepCritical) {
+        child.remove();
+      }
+    });
+  };
+
   const handleAtRule = (rule: AtRule) => {
     if (rule.name === 'keyframes') {
       return;
@@ -101,16 +131,8 @@ export default function collect(
     const criticalRule = rule.clone();
     const otherRule = rule.clone();
 
-    criticalRule.each((childRule: ChildNode) => {
-      if (!isCritical(childRule)) {
-        childRule.remove();
-      }
-    });
-    otherRule.each((childRule: ChildNode) => {
-      if (isCritical(childRule)) {
-        childRule.remove();
-      }
-    });
+    keepOnly(criticalRule, true);
+    keepOnly(otherRule, false);
 
     if (rule.parent?.type === 'root') {
       // Detached together with the rest of the stylesheet below
@@ -148,10 +170,22 @@ export default function collect(
       return;
     }
 
-    if (rule.parent?.type === 'atrule') {
-      if (!walkedAtRules.has(rule.parent)) {
-        handleAtRule(rule.parent as AtRule);
-        walkedAtRules.add(rule.parent);
+    // The outermost at-rule above the rule, also through enclosing rules, is split as a whole: splitting a nested
+    // one moved it out of the at-rules around it
+    let outermost: AtRule | undefined;
+    for (
+      let node = rule.parent;
+      node && node.type !== 'root';
+      node = node.parent
+    ) {
+      if (node.type === 'atrule') {
+        outermost = node as AtRule;
+      }
+    }
+    if (outermost) {
+      if (!walkedAtRules.has(outermost)) {
+        handleAtRule(outermost);
+        walkedAtRules.add(outermost);
       }
       return;
     }
