@@ -467,6 +467,20 @@ test.each([
   expect(names).toEqual(expected);
 });
 
+test.each([
+  ['has no class attribute', '<div></div>', []],
+  ['only has ignored classes', '<div class="ignored"></div>', ['ignored']],
+])(
+  'does not mark class selectors as critical when the html %s',
+  (_, page, ignoredClasses) => {
+    const css = '.linaria { color: red; } .lotus { color: blue; }';
+    const { critical, other } = collect(page, css, { ignoredClasses });
+    expect(critical).toBe('');
+    expect(other).toContain('.linaria');
+    expect(other).toContain('.lotus');
+  }
+);
+
 test('puts keyframes used only by other rules into other', () => {
   const css = dedent`
     .linaria { animation: spin 1s; }
