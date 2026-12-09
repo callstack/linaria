@@ -31,7 +31,8 @@ const extractClassesFromHtml = (
 
   while (match !== null) {
     const classAttribute = match[1] ?? match[2] ?? match[3];
-    classAttribute.split(' ').forEach((className) => {
+    // HTML separates classes with ASCII whitespace only: `\s` would also split on U+00A0 and other Unicode spaces
+    classAttribute.split(/[\t\n\f\r ]+/).forEach((className) => {
       // eslint-disable-next-line no-param-reassign
       className = escapeRegex(className);
       if (className !== '' && !ignoredClassesDeduped.has(className)) {

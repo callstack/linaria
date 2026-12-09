@@ -481,6 +481,34 @@ test.each([
   }
 );
 
+test.each([
+  ['a tab', 'other\tlinaria'],
+  ['a newline', 'other\nlinaria'],
+  ['multiple spaces and a line break', 'other  \n  linaria'],
+  ['a carriage return and a newline', 'other\r\nlinaria'],
+  ['a form feed', 'other\flinaria'],
+])('collects classes separated by %s in the class attribute', (_, value) => {
+  const css = `
+    .linaria { color: red; }
+    .lonely { color: blue; }
+  `;
+  const { critical } = collect(`<div class="${value}"></div>`, css);
+  expect(critical).toContain('.linaria');
+  expect(critical).not.toContain('.lonely');
+});
+
+test('keeps a non-breaking space inside a class name', () => {
+  const css = `
+    .linaria { color: red; }
+  `;
+  const { critical, other } = collect(
+    '<div class="other\u00a0linaria"></div>',
+    css
+  );
+  expect(critical).not.toContain('.linaria');
+  expect(other).toContain('.linaria');
+});
+
 test('puts keyframes used only by other rules into other', () => {
   const css = dedent`
     .linaria { animation: spin 1s; }
