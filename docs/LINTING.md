@@ -29,7 +29,7 @@ Here's the example `.stylelintrc` configuration file:
 }
 ```
 
-Please refer to the [official stylelint documentation](https://stylelint.io/user-guide/configuration/) for more info about configuration.
+Please refer to the [official stylelint documentation](https://stylelint.io/user-guide/configure/) for more info about configuration.
 
 The preprocessor will use the [options from the configuration file](/docs/CONFIGURATION.md) for processing your files.
 
@@ -70,7 +70,7 @@ Here's an example `.stylelintrc` configuration file:
 }
 ```
 
-Please refer to the [official stylelint documentation](https://stylelint.io/user-guide/configuration/) for more info about configuration.
+Please refer to the [official stylelint documentation](https://stylelint.io/user-guide/configure/) for more info about configuration.
 
 ### Why did the configuration change between Stylelint v13 and v14?
 
