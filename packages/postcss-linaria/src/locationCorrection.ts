@@ -7,7 +7,7 @@ import { createPlaceholder } from './util';
 const correctLocation = (
   node: TaggedTemplateExpression,
   loc: Position,
-  baseIndentations: Map<number, number>,
+  baseIndentations: Map<number, string>,
   sourceAsString: string,
   prefixOffsets?: { lines: number; offset: number },
   kind: 'start' | 'end' = 'start'
@@ -16,7 +16,7 @@ const correctLocation = (
     return loc;
   }
 
-  const baseIndentation = baseIndentations?.get(loc.line) ?? 0;
+  const baseIndentation = baseIndentations?.get(loc.line)?.length ?? 0;
   const nodeLoc = node.quasi.loc;
   const nodeOffset = node.quasi.range[0];
   let lineOffset = nodeLoc.start.line - 1;
@@ -78,7 +78,7 @@ const correctLocation = (
 
   if (baseIndentations) {
     for (let i = 1; i <= loc.line; i++) {
-      indentationOffset += baseIndentations.get(i) ?? 0;
+      indentationOffset += baseIndentations.get(i)?.length ?? 0;
     }
   }
 
@@ -103,12 +103,12 @@ const correctLocation = (
 function computeCorrectedString(
   value: string,
   lineNumber: number,
-  baseIndentations?: Map<number, number>
+  baseIndentations?: Map<number, string>
 ): string {
   if (!value.includes('\n')) {
     const baseIndentation = baseIndentations?.get(lineNumber);
     if (baseIndentation !== undefined) {
-      return ' '.repeat(baseIndentation) + value;
+      return baseIndentation + value;
     }
     return value;
   }
@@ -127,7 +127,7 @@ function computeCorrectedString(
       const baseIndentation = baseIndentations?.get(currentLineNumber);
 
       if (baseIndentation !== undefined) {
-        rawLines.push(' '.repeat(baseIndentation) + line);
+        rawLines.push(baseIndentation + line);
       } else {
         rawLines.push(line);
       }
@@ -151,7 +151,7 @@ function computeCorrectedString(
 function computeCorrectedRawValue<T extends AnyNode>(
   node: T,
   key: 'selector' | 'value' | 'params',
-  baseIndentations?: Map<number, number>
+  baseIndentations?: Map<number, string>
 ): string | null {
   const raws = node.raws as Record<string, { raw?: string } | undefined>;
   const value = raws[key]?.raw ?? node[key as keyof T];
@@ -176,7 +176,7 @@ function computeCorrectedRawValue<T extends AnyNode>(
  */
 function computeBeforeAfter(
   node: Document | Root | ChildNode,
-  baseIndentations: Map<number, number>
+  baseIndentations: Map<number, string>
 ): void {
   const { before } = node.raws;
   if (

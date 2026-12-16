@@ -385,6 +385,20 @@ export const style = {
     expect(output).toEqual(source);
   });
 
+  it('should keep tab base indentations', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\t.foo {
+\t\t\tcolor: hotpink;
+\t\t}
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
   it('should deal with multi-line rules', () => {
     const { source, ast } = createTestAst(`
       css\`
