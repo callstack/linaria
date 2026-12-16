@@ -11,7 +11,7 @@
     "@wyw-in-js/vite": "2.8.0",
     "astro": "^7.4.7",
     "solid-js": "^1.9.17",
-    "vite": "^8.3.5",
+    "vite": "^8.3.7",
     "vite-plugin-inspect": "^12.1.0"
   },
   "scripts": {
