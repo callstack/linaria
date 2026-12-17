@@ -399,6 +399,143 @@ export const style = {
     expect(output).toEqual(source);
   });
 
+  it('should keep the indentation of the closing line when the CSS is indented with tabs', () => {
+    const { source, ast } = createTestAst(`
+  css\`
+\t\t\tcolor: red;
+  \`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep a tab before the closing backtick of space-indented CSS', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+    color: red;
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should not indent an empty line before the closing backtick', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\t.foo {
+\t\t\tcolor: red;
+\t\t}
+
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep the indentation of the closing line of an empty template', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep the indentation of a closing backtick on the line after the opening one', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep mixed indentation in a multi-line value', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\tmargin:
+\t\t\t1px
+ \t\t2px
+\t\t\t3px;
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep mixed indentation in multi-line at-rule params', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\t@media
+\t\t\tscreen and
+ \t\t(min-width: 100px) {
+\t\t\t.foo { color: red; }
+\t\t}
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep mixed indentation before the brace of a multi-line selector', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\t.foo,
+ \t\t.bar
+\t\t{
+\t\t\tcolor: red;
+\t\t}
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep mixed indentation before the brace of multi-line at-rule params', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`
+\t\t@media screen,
+ \t\tprint
+\t\t{
+\t\t\t.foo { color: red; }
+\t\t}
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
+  it('should keep a tab after the opening backtick', () => {
+    const { source, ast } = createTestAst(`
+\tcss\`\t
+\t\tcolor: red;
+\t\`;
+`);
+
+    const output = ast.toString(syntax);
+
+    expect(output).toEqual(source);
+  });
+
   it('should deal with multi-line rules', () => {
     const { source, ast } = createTestAst(`
       css\`

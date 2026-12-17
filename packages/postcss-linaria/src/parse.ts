@@ -70,7 +70,7 @@ const getDeindentedStyleTextAndOffsets = (
   const sourceLines = styleText.split('\n');
   const baseIndentations = new Map<number, string>();
   const indentationPattern = new RegExp(`^[ \\t]{${baseIndentation}}`);
-  const emptyLinePattern = /^[ \\t\r]*$/;
+  const emptyLinePattern = /^[ \t\r]*$/;
   const deindentedLines: string[] = [];
   const prefixOffsets = { lines: 0, offset: 0 };
 
@@ -95,11 +95,6 @@ const getDeindentedStyleTextAndOffsets = (
         const indentation = sourceLine.slice(0, baseIndentation);
         deindentedLines.push(sourceLine.replace(indentationPattern, ''));
         baseIndentations.set(i + 1, indentation);
-        // Roots don't have an end line, so we can't look this up so easily
-        // later on. Having a special '-1' key helps here.
-        if (i === sourceLines.length - 1) {
-          baseIndentations.set(-1, indentation);
-        }
       } else {
         deindentedLines.push(sourceLine);
       }
