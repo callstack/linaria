@@ -68,9 +68,9 @@ const getDeindentedStyleTextAndOffsets = (
 ) => {
   const baseIndentation = (node.quasi.loc?.end.column ?? 1) - 1;
   const sourceLines = styleText.split('\n');
-  const baseIndentations = new Map<number, number>();
+  const baseIndentations = new Map<number, string>();
   const indentationPattern = new RegExp(`^[ \\t]{${baseIndentation}}`);
-  const emptyLinePattern = /^[ \\t\r]*$/;
+  const emptyLinePattern = /^[ \t\r]*$/;
   const deindentedLines: string[] = [];
   const prefixOffsets = { lines: 0, offset: 0 };
 
@@ -92,13 +92,9 @@ const getDeindentedStyleTextAndOffsets = (
     if (sourceLine !== undefined) {
       // if the sourceline has the indentation pattern
       if (indentationPattern.test(sourceLine)) {
+        const indentation = sourceLine.slice(0, baseIndentation);
         deindentedLines.push(sourceLine.replace(indentationPattern, ''));
-        baseIndentations.set(i + 1, baseIndentation);
-        // Roots don't have an end line, so we can't look this up so easily
-        // later on. Having a special '-1' key helps here.
-        if (i === sourceLines.length - 1) {
-          baseIndentations.set(-1, baseIndentation);
-        }
+        baseIndentations.set(i + 1, indentation);
       } else {
         deindentedLines.push(sourceLine);
       }

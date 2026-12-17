@@ -7,7 +7,7 @@ import { createPlaceholder } from './util';
 const correctLocation = (
   node: TaggedTemplateExpression,
   loc: Position,
-  baseIndentations: Map<number, number>,
+  baseIndentations: Map<number, string>,
   sourceAsString: string,
   prefixOffsets?: { lines: number; offset: number },
   kind: 'start' | 'end' = 'start'
@@ -16,7 +16,7 @@ const correctLocation = (
     return loc;
   }
 
-  const baseIndentation = baseIndentations?.get(loc.line) ?? 0;
+  const baseIndentation = baseIndentations?.get(loc.line)?.length ?? 0;
   const nodeLoc = node.quasi.loc;
   const nodeOffset = node.quasi.range[0];
   let lineOffset = nodeLoc.start.line - 1;
@@ -78,7 +78,7 @@ const correctLocation = (
 
   if (baseIndentations) {
     for (let i = 1; i <= loc.line; i++) {
-      indentationOffset += baseIndentations.get(i) ?? 0;
+      indentationOffset += baseIndentations.get(i)?.length ?? 0;
     }
   }
 
@@ -103,12 +103,12 @@ const correctLocation = (
 function computeCorrectedString(
   value: string,
   lineNumber: number,
-  baseIndentations?: Map<number, number>
+  baseIndentations?: Map<number, string>
 ): string {
   if (!value.includes('\n')) {
     const baseIndentation = baseIndentations?.get(lineNumber);
     if (baseIndentation !== undefined) {
-      return ' '.repeat(baseIndentation) + value;
+      return baseIndentation + value;
     }
     return value;
   }
@@ -127,7 +127,7 @@ function computeCorrectedString(
       const baseIndentation = baseIndentations?.get(currentLineNumber);
 
       if (baseIndentation !== undefined) {
-        rawLines.push(' '.repeat(baseIndentation) + line);
+        rawLines.push(baseIndentation + line);
       } else {
         rawLines.push(line);
       }
@@ -138,23 +138,47 @@ function computeCorrectedString(
 }
 
 /**
- * Computes the re-indented value of a given node's raw value.
+ * Counts the line breaks in a raw string.
+ * @param {*} value Raw string; anything else counts as no line breaks
+ * @return {number}
+ */
+const countNewlines = (value: unknown): number =>
+  typeof value === 'string' ? value.split('\n').length - 1 : 0;
+
+/**
+ * Reads the source text of a node's field.
  *
  * Reads `raws[key].raw` rather than the property itself: PostCSS strips
  * comments out of `selector`, `value` and `params`, and a comment placeholder
  * there is all that is left of an interpolation classified as a ruleset.
+ * @param {T} node Node to read the field of
+ * @param {string} key Field to read
+ * @return {*}
+ */
+function getRawField<T extends AnyNode>(
+  node: T,
+  key: 'selector' | 'value' | 'params'
+): unknown {
+  const raws = node.raws as Record<string, { raw?: string } | undefined>;
+  return raws[key]?.raw ?? node[key as keyof T];
+}
+
+/**
+ * Computes the re-indented value of a given node's raw value.
  * @param {T} node Node to re-indent raw value of
  * @param {string} key Raw value key to re-indent
+ * @param {number} lineOffset Number of lines between the start of the node
+ * and the start of the value
  * @param {Map=} baseIndentations Indentation map
  * @return {string|null}
  */
 function computeCorrectedRawValue<T extends AnyNode>(
   node: T,
   key: 'selector' | 'value' | 'params',
-  baseIndentations?: Map<number, number>
+  lineOffset: number,
+  baseIndentations?: Map<number, string>
 ): string | null {
-  const raws = node.raws as Record<string, { raw?: string } | undefined>;
-  const value = raws[key]?.raw ?? node[key as keyof T];
+  const value = getRawField(node, key);
 
   if (typeof value !== 'string' || !node.source?.start) {
     return null;
@@ -162,7 +186,7 @@ function computeCorrectedRawValue<T extends AnyNode>(
 
   return computeCorrectedString(
     value,
-    node.source.start.line,
+    node.source.start.line + lineOffset,
     baseIndentations
   );
 }
@@ -176,7 +200,7 @@ function computeCorrectedRawValue<T extends AnyNode>(
  */
 function computeBeforeAfter(
   node: Document | Root | ChildNode,
-  baseIndentations: Map<number, number>
+  baseIndentations: Map<number, string>
 ): void {
   const { before } = node.raws;
   if (
@@ -209,24 +233,28 @@ function computeBeforeAfter(
     node.raws.linariaText = corrected;
   }
 
-  if (
+  if (node.type === 'root' && node.nodes.length === 0) {
+    // A template without nodes is all `after`, from the start of its first
+    // line, so that line takes its own base indentation as well.
+    const after = node.raws.after ?? '';
+    const corrected = computeCorrectedString(after, 1, baseIndentations);
+    node.raws.linariaAfter = after.includes('\n')
+      ? (baseIndentations.get(1) ?? '') + corrected
+      : corrected;
+  } else if (
     node.raws.after &&
     node.raws.after.includes('\n') &&
-    (node.type === 'root' || node.source?.end)
+    node.source?.end
   ) {
+    // `after` ends where the node ends: on the line of the closing `}` of a
+    // rule or at-rule, and on the last line of the template text for the root
+    // (PostCSS sets the end of the root at the end of the input).
     const numAfterLines = node.raws.after.split('\n').length - 1;
-    const line =
-      node.type === 'root'
-        ? node.nodes[node.nodes.length - 1]?.source?.end?.line
-        : node.source?.end?.line;
-    if (line !== undefined) {
-      const corrected = computeCorrectedString(
-        node.raws.after,
-        line - numAfterLines,
-        baseIndentations
-      );
-      node.raws.linariaAfter = corrected;
-    }
+    node.raws.linariaAfter = computeCorrectedString(
+      node.raws.after,
+      node.source.end.line - numAfterLines,
+      baseIndentations
+    );
   }
 
   if (
@@ -234,9 +262,20 @@ function computeBeforeAfter(
     node.raws.between.includes('\n') &&
     node.source?.start
   ) {
+    // `between` follows the selector of a rule, the name and params of an
+    // at-rule and the prop of a declaration.
+    let betweenOffset = 0;
+    if (node.type === 'rule') {
+      betweenOffset = countNewlines(getRawField(node, 'selector'));
+    } else if (node.type === 'atrule') {
+      betweenOffset =
+        countNewlines(node.raws.afterName) +
+        countNewlines(getRawField(node, 'params'));
+    }
+
     const corrected = computeCorrectedString(
       node.raws.between,
-      node.source.start.line,
+      node.source.start.line + betweenOffset,
       baseIndentations
     );
 
@@ -262,6 +301,7 @@ function computeBeforeAfter(
     const rawValue = computeCorrectedRawValue(
       node,
       'selector',
+      0,
       baseIndentations
     );
 
@@ -272,7 +312,14 @@ function computeBeforeAfter(
   }
 
   if (node.type === 'decl' && node.value.includes('\n')) {
-    const rawValue = computeCorrectedRawValue(node, 'value', baseIndentations);
+    // The value follows the prop and the `between` raw, which holds the colon
+    // and any spaces and comments around it.
+    const rawValue = computeCorrectedRawValue(
+      node,
+      'value',
+      countNewlines(node.raws.between),
+      baseIndentations
+    );
 
     if (rawValue !== null) {
       (node.raws as unknown as Record<string, unknown>).linariaValue = rawValue;
@@ -280,7 +327,13 @@ function computeBeforeAfter(
   }
 
   if (node.type === 'atrule' && node.params.includes('\n')) {
-    const rawValue = computeCorrectedRawValue(node, 'params', baseIndentations);
+    // The params follow the name and the `afterName` raw.
+    const rawValue = computeCorrectedRawValue(
+      node,
+      'params',
+      countNewlines(node.raws.afterName),
+      baseIndentations
+    );
 
     if (rawValue !== null) {
       (node.raws as unknown as Record<string, unknown>).linariaParams =
