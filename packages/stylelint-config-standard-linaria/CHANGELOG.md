@@ -1,5 +1,12 @@
 # Change Log
 
+## 8.5.1
+
+### Patch Changes
+
+- Updated dependencies [da9a3e7]
+  - @linaria/postcss-linaria@8.5.1
+
 ## 8.5.0
 
 ### Patch Changes
