@@ -1,5 +1,12 @@
 # Change Log
 
+## 8.5.1
+
+### Patch Changes
+
+- @linaria/core@8.5.1
+- @linaria/react@8.5.1
+
 ## 8.5.0
 
 ### Minor Changes
