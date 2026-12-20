@@ -157,6 +157,12 @@ export const parse: Parser<Root | Document> = (
           extractedStyles.add(path.node);
         }
       }
+
+      // templates nested inside an extracted one are part of its expressions
+      // already, extracting them too would duplicate their source
+      if (extractedStyles.has(path.node)) {
+        path.skip();
+      }
     },
   });
 
