@@ -210,3 +210,55 @@ styled.a`
 
   (() => React.createElement(Implementation, { title: 'Title' }))();
 })();
+
+((/* Issue #1417 */) => {
+  // Like `MotionStyle` from Framer Motion: accepts more than CSSProperties does
+  type MotionValue = { get(): unknown };
+  type MotionStyle = {
+    [K in keyof React.CSSProperties]: React.CSSProperties[K] | MotionValue;
+  } & { x?: number | MotionValue };
+
+  const Motion: React.FC<{ className?: string; style?: MotionStyle }> = () =>
+    null;
+
+  styled(Motion)`
+    color: ${() => 'red'};
+  `;
+
+  const StyledMotion = styled(Motion)<{ c: string }>`
+    color: ${(props) => props.c};
+  `;
+
+  React.createElement(StyledMotion, {
+    c: 'red',
+    style: { opacity: { get: () => 1 }, x: 1 },
+  });
+
+  // The wrapped component's own `style` type is still checked
+  // @ts-expect-error
+  React.createElement(StyledMotion, { c: 'red', style: { opacity: true } });
+
+  const StringStyle: React.FC<{ className?: string; style?: string }> = () =>
+    null;
+
+  styled(StringStyle)`
+    // CSS variables cannot be added to a string
+    color: ${
+      // @ts-expect-error
+      () => 'red'
+    };
+  `;
+
+  const FunctionStyle: React.FC<{
+    className?: string;
+    style?: React.CSSProperties | (() => React.CSSProperties);
+  }> = () => null;
+
+  styled(FunctionStyle)`
+    // CSS variables cannot be added to a function
+    color: ${
+      // @ts-expect-error
+      () => 'red'
+    };
+  `;
+})();
