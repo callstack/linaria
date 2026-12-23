@@ -255,6 +255,24 @@ describe('locationCorrection', () => {
     expect(getSourceForNodeByRange(source, color)).toEqual('color: hotpink;');
   });
 
+  it('should account for CRLF line endings', () => {
+    const { source, ast } = createTestAst(
+      `
+      css\`
+        .foo {
+          margin: \${expr1} 7px;
+          color: hotpink;
+        }
+      \`;
+    `.replace(/\n/g, '\r\n')
+    );
+    const rule = (ast.nodes[0] as Root).nodes[0] as Rule;
+    const color = rule.nodes[1] as Declaration;
+    expect(color.type).toEqual('decl');
+    expect(getSourceForNodeByLoc(source, color)).toEqual('color: hotpink;');
+    expect(getSourceForNodeByRange(source, color)).toEqual('color: hotpink;');
+  });
+
   it('should account for mixed indentation', () => {
     const { source, ast } = createTestAst(`
       css\`
