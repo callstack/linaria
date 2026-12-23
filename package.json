@@ -30,7 +30,11 @@
   },
   "resolutions": {
     "@typescript-eslint/experimental-utils": "^4.28.0",
-    "external-editor>tmp": "^0.2.6"
+    "css-select": "^7.0.0",
+    "css-what": "^8.1.0",
+    "domutils": "^4.1.2",
+    "external-editor>tmp": "^0.2.6",
+    "parse5": "^8.1.1"
   },
   "dependencies": {},
   "devDependencies": {
