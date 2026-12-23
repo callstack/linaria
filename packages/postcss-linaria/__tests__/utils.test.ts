@@ -70,4 +70,18 @@ describe('createPlaceholder', () => {
     );
     expect(result).toEqual(`${placeholderText}${expressionCounter}`);
   });
+
+  it.each(['80', 'z1'])(
+    'should end the index when the expression is followed by %s',
+    (suffix) => {
+      const sourceAsString = `
+      css\`
+        color: \${expr}${suffix};
+      \`;
+    `;
+      const indexAfterExpression = sourceAsString.indexOf('}') + 1;
+      const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
+      expect(result).toEqual(`${placeholderText}0z`);
+    }
+  );
 });

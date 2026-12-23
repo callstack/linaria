@@ -157,6 +157,20 @@ describe('stringify', () => {
       expect(output).toEqual(source);
     });
 
+    // The digits after the expression must not be read as part of the index of
+    // its placeholder.
+    it.each([
+      ['a value', `color: \${a}80;`],
+      ['a value with two expressions', `margin: \${a}0px \${b}1px;`],
+      ['at-rule params', `@media (min-width: \${a}0px) { color: red; }`],
+      ['a selector', `.col-\${a}5 {\n    color: red;\n  }`],
+      ['a value with a letter after it', `margin: \${a}z1 \${b}px;`],
+    ])('should keep the text right after an expression in %s', (_, css) => {
+      const { source, ast } = createTestAst(`css\`\n  ${css}\n\`;`);
+      const output = ast.toString(syntax);
+      expect(output).toEqual(source);
+    });
+
     it('should stringify adjacent expressions when an index is two digits', () => {
       const { source, ast } = createTestAst(
         adjacentExpressionsWithDoubleDigitIndex
