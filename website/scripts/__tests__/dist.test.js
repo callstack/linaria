@@ -6,6 +6,8 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { STORAGE_KEY } from '../../src/client/theme-core.js';
+
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../../dist');
 
 /** @param {string} file */
@@ -46,6 +48,15 @@ test('the landing page is static HTML with a stylesheet', () => {
   const html = read('index.html');
   assert.match(html, /<h1/);
   assert.match(html, /<link rel="stylesheet"[^>]+href="\/assets\/[^"]+\.css"/);
+});
+
+test('every page sets the saved theme before the stylesheet', () => {
+  for (const file of ['index.html', '404.html']) {
+    const html = read(file);
+    const script = html.indexOf(`localStorage.getItem('${STORAGE_KEY}')`);
+    assert.ok(script > 0);
+    assert.ok(script < html.indexOf('<link rel="stylesheet"'));
+  }
 });
 
 test('no framework reaches the browser, and the scripts stay under 10 KB gzip', () => {
