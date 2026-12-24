@@ -1,10 +1,7 @@
 import { css } from '@linaria/core';
 
-export const footer = css`
-  border-top: 1px solid var(--line);
-`;
-
 export const links = css`
+  border-top: 1px solid var(--line);
   color: var(--muted);
   display: flex;
   flex-wrap: wrap;

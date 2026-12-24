@@ -79,6 +79,21 @@ test('text keeps a contrast of 4.5 in both themes', () => {
   }
 });
 
+test('the text of the landing page keeps a contrast of 4.5', () => {
+  for (const theme of [light, dark]) {
+    // The first button, and the same under the pointer
+    assert.ok(contrast(theme.paper, theme.ink) >= 4.5, 'paper on ink');
+    assert.ok(contrast(theme.paper, theme.soft) >= 4.5, 'paper on soft');
+
+    // The labels between the panes lie on the ornament: the accent at 7 %
+    const [r, g, b] = [1, 3, 5].map((start) =>
+      parseInt(theme.accent.slice(start, start + 2), 16)
+    );
+    const ornament = composite(`rgba(${r}, ${g}, ${b}, 0.07)`, theme.paper);
+    assert.ok(contrast(theme.soft, ornament) >= 4.5, 'soft on the ornament');
+  }
+});
+
 test('code keeps a contrast of 4.5 on the ground of its block', () => {
   for (const theme of [light, dark]) {
     for (const text of [

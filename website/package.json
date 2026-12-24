@@ -11,11 +11,15 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@linaria/core": "workspace:^"
+    "@linaria/atomic": "workspace:^",
+    "@linaria/core": "workspace:^",
+    "@linaria/react": "workspace:^"
   },
   "devDependencies": {
     "@types/react": ">=16",
     "@types/react-dom": "^18.3.0",
+    "@wyw-in-js/shared": "2.8.0",
+    "@wyw-in-js/transform": "2.8.0",
     "@wyw-in-js/vite": "2.8.0",
     "github-slugger": "^2.0.0",
     "marked": "^18.4.4",

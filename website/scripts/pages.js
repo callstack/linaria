@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { DOC_GROUPS } from './docs-manifest.js';
 import { loadDocs } from './docs.js';
 import { escapeHtml } from './escape-html.js';
+import { compileSamples } from './samples.js';
 import { REPO_ROOT, REPO_URL, SITE_ORIGIN } from './site.js';
 
 /** @typedef {import('../src/types').Doc} Doc */
@@ -58,7 +59,7 @@ export const loadPages = async () => {
       title: 'Linaria — zero-runtime CSS in JS',
       description:
         'Linaria extracts the styles you write next to your components into CSS files at build time. Values that change at runtime become CSS variables, so the browser never computes a style in JavaScript.',
-      view: { kind: 'landing', version, samples: [] },
+      view: { kind: 'landing', version, samples: await compileSamples() },
     },
     ...docs.map((doc) => docPage(doc, docs, version)),
     {

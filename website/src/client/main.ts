@@ -3,6 +3,7 @@
 import './anchor';
 import './copy';
 import './drawer';
+import './tabs';
 import './theme';
 
 import.meta.glob('../**/*.styles.ts', { eager: true });

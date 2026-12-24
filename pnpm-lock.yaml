@@ -546,9 +546,15 @@ importers:
 
   website:
     dependencies:
+      '@linaria/atomic':
+        specifier: workspace:^
+        version: link:../packages/atomic
       '@linaria/core':
         specifier: workspace:^
         version: link:../packages/core
+      '@linaria/react':
+        specifier: workspace:^
+        version: link:../packages/react
     devDependencies:
       '@types/react':
         specifier: '>=16'
@@ -556,6 +562,12 @@ importers:
       '@types/react-dom':
         specifier: ^18.3.0
         version: 18.3.7(@types/react@18.0.27)
+      '@wyw-in-js/shared':
+        specifier: 2.8.0
+        version: 2.8.0
+      '@wyw-in-js/transform':
+        specifier: 2.8.0
+        version: 2.8.0(typescript@5.9.3)
       '@wyw-in-js/vite':
         specifier: 2.8.0
         version: 2.8.0(typescript@5.9.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))

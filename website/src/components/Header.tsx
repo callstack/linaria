@@ -1,3 +1,5 @@
+import { cx } from '@linaria/core';
+
 import { REPO_URL } from '../../scripts/site.js';
 import { wrap } from '../theme/base.styles';
 
@@ -5,6 +7,7 @@ import {
   brand,
   menu,
   nav,
+  navBesideMenu,
   release,
   search,
   toggle,
@@ -26,7 +29,7 @@ export const Header = ({ version, current, menuId }: Props) => (
       <a className={brand} href="/" aria-label="Linaria">
         <Logo />
       </a>
-      <nav className={nav} aria-label="Main">
+      <nav className={cx(nav, menuId && navBesideMenu)} aria-label="Main">
         <a href="/docs/" aria-current={current === 'docs' ? 'true' : undefined}>
           Docs
         </a>

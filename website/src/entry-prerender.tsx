@@ -1,25 +1,25 @@
-import type { ReactNode } from 'react';
 // React 16 is CommonJS, and Node does not see its named exports.
 import ReactDOMServer from 'react-dom/server';
 
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
 import { DocPage, MENU_ID } from './docs/DocPage';
+import { Landing } from './landing/Landing';
 import { pageTitle, wrap } from './theme/base.styles';
 import type { View } from './types';
-
-const page = (version: string, content: ReactNode) => (
-  <>
-    <Header version={version} />
-    <main className={wrap}>{content}</main>
-    <Footer />
-  </>
-);
 
 const renderView = (view: View) => {
   switch (view.kind) {
     case 'landing':
-      return page(view.version, <h1 className={pageTitle}>Linaria</h1>);
+      return (
+        <>
+          <Header version={view.version} />
+          <main>
+            <Landing samples={view.samples} />
+          </main>
+          <Footer />
+        </>
+      );
     case 'doc':
       return (
         <>
@@ -36,7 +36,15 @@ const renderView = (view: View) => {
       );
     case 'not-found':
     default:
-      return page(view.version, <h1 className={pageTitle}>Page not found</h1>);
+      return (
+        <>
+          <Header version={view.version} />
+          <main className={wrap}>
+            <h1 className={pageTitle}>Page not found</h1>
+          </main>
+          <Footer />
+        </>
+      );
   }
 };
 

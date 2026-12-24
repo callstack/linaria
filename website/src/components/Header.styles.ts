@@ -30,6 +30,15 @@ export const nav = css`
   }
 
   @media (max-width: 940px) {
+    a + a {
+      display: none;
+    }
+  }
+`;
+
+/** On a page with a menu a narrow header has the menu instead of the links. */
+export const navBesideMenu = css`
+  @media (max-width: 940px) {
     display: none;
   }
 `;

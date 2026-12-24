@@ -29,14 +29,14 @@ const highlighter = await createHighlighter({
  * @param {RegExp} marks
  */
 const findMarks = (code, marks) =>
-  [...code.matchAll(new RegExp(marks, `${marks.flags.replace('g', '')}g`))].map(
-    ({ 0: match, index }) => ({
+  [...code.matchAll(new RegExp(marks, `${marks.flags.replace('g', '')}g`))]
+    .filter(([match]) => match !== '')
+    .map(({ 0: match, index }) => ({
       start: index,
       end: index + match.length,
       alwaysWrap: true, // a match of one token is wrapped too
       properties: { class: 'travel' },
-    })
-  );
+    }));
 
 /**
  * The inner HTML of `<code>`. Code in a language that is not in the list is

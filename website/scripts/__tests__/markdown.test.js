@@ -147,3 +147,8 @@ test('what scrolls sideways takes the focus of the keyboard', () => {
   assert.match(html, /<pre tabindex="0"><code>/);
   assert.match(html, /<div tabindex="0"><table>.*<\/table>\s*<\/div>/s);
 });
+
+test('an empty match of the marks is skipped', () => {
+  const html = highlight('color: red;', 'css', /x*/);
+  assert.doesNotMatch(html, /travel/);
+});

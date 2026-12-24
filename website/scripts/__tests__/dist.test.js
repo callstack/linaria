@@ -122,14 +122,32 @@ test('without JavaScript the menu opens as a part of the page', () => {
 });
 
 test('without JavaScript the controls that need it are hidden', () => {
-  const html = read('docs/basics/index.html');
-  assert.match(
-    html,
-    /<noscript><style>\[data-needs-js\]\{display:none!important\}<\/style><\/noscript>/
-  );
-  const buttons = html.match(/<button\b[^>]*>/g) ?? [];
-  assert.ok(buttons.some((button) => button.includes('data-copy')));
-  for (const button of buttons) {
-    assert.match(button, /data-needs-js/);
+  for (const file of ['index.html', 'docs/basics/index.html']) {
+    const html = read(file);
+    assert.match(
+      html,
+      /<noscript><style>\[data-needs-js\]\{display:none!important\}<\/style><\/noscript>/
+    );
+    const buttons = html.match(/<button\b[^>]*>/g) ?? [];
+    assert.ok(
+      buttons.some((button) => button.includes('data-copy')),
+      file
+    );
+    for (const button of buttons) {
+      assert.match(button, /data-needs-js/, file);
+    }
   }
+});
+
+test('the demo is on the landing page, first tab open', () => {
+  const html = read('index.html');
+  assert.equal((html.match(/role="tabpanel"/g) ?? []).length, 3);
+  assert.equal((html.match(/role="tabpanel"[^>]*\shidden/g) ?? []).length, 2);
+});
+
+test('without JavaScript the strip of tabs is hidden and the first panel stays', () => {
+  const html = read('index.html');
+  assert.match(html, /<div\b[^>]*role="tablist"[^>]*data-needs-js/);
+  const [first] = html.match(/<div\b[^>]*role="tabpanel"[^>]*>/g) ?? [];
+  assert.doesNotMatch(first, /\shidden/);
 });
