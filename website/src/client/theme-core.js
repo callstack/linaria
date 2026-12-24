@@ -14,6 +14,13 @@ export const nextTheme = (current, systemDark) => {
 };
 
 /**
+ * @param {'light' | 'dark' | undefined} current the visitor's choice, if any
+ * @param {boolean} systemDark
+ */
+export const switchLabel = (current, systemDark) =>
+  `Switch to the ${nextTheme(current, systemDark)} theme`;
+
+/**
  * @param {Pick<Storage, 'setItem'>} storage
  * @param {string} theme
  */

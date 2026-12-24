@@ -3,6 +3,7 @@
 import './anchor';
 import './copy';
 import './drawer';
+import './search';
 import './tabs';
 import './theme';
 

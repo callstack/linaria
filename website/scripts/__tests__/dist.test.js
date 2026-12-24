@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
+import { search } from '../../src/client/search-core.js';
 import { STORAGE_KEY } from '../../src/client/theme-core.js';
 
 const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../../dist');
@@ -150,4 +151,28 @@ test('without JavaScript the strip of tabs is hidden and the first panel stays',
   assert.match(html, /<div\b[^>]*role="tablist"[^>]*data-needs-js/);
   const [first] = html.match(/<div\b[^>]*role="tabpanel"[^>]*>/g) ?? [];
   assert.doesNotMatch(first, /\shidden/);
+});
+
+test('the search index covers the documentation', () => {
+  const index = JSON.parse(read('search-index.json'));
+  assert.ok(index.length > 50);
+  for (const entry of index) assert.match(entry.url, /^\/docs\//);
+});
+
+test('search finds a name deep in a long section', () => {
+  const index = JSON.parse(read('search-index.json'));
+  assert.equal(
+    search(index, 'classNameSlug')[0].url,
+    '/docs/configuration/#options'
+  );
+});
+
+test('every page has the search dialog, closed', () => {
+  for (const file of htmlFilesUnder('.')) {
+    const [dialog, ...rest] =
+      read(file).match(/<dialog\b[^>]*data-search=[^>]*>/g) ?? [];
+    assert.ok(dialog, file);
+    assert.equal(rest.length, 0, file);
+    assert.doesNotMatch(dialog, /\sopen/, file);
+  }
 });

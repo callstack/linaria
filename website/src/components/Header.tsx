@@ -15,6 +15,7 @@ import {
   top,
 } from './Header.styles';
 import { Logo } from './Logo';
+import { SearchDialog } from './SearchDialog';
 
 type Props = {
   version: string;
@@ -41,10 +42,13 @@ export const Header = ({ version, current, menuId }: Props) => (
         <button
           className={search}
           type="button"
+          aria-haspopup="dialog"
           data-search-open=""
           data-needs-js=""
         >
-          <span>Search docs</span>
+          <span>
+            Search<span> docs</span>
+          </span>
           <kbd>⌘K</kbd>
         </button>
         <span className={release}>v{version}</span>
@@ -64,5 +68,6 @@ export const Header = ({ version, current, menuId }: Props) => (
         )}
       </div>
     </div>
+    <SearchDialog />
   </header>
 );

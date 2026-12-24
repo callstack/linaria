@@ -1,10 +1,13 @@
-// Writes every page into dist/. Runs after the client build, which leaves the
-// template there, and the SSR build, which leaves the renderer in dist/.ssr.
+// Writes every page and the search index into dist/. Runs after the client
+// build, which leaves the template there, and the SSR build, which leaves the
+// renderer in dist/.ssr.
 import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
+import { loadDocs } from './docs.js';
 import { loadPages, renderPage } from './pages.js';
+import { buildSearchIndex } from './search-index.js';
 import { DIST_DIR } from './site.js';
 
 const SSR_DIR = join(DIST_DIR, '.ssr');
@@ -21,6 +24,10 @@ await Promise.all(
     await mkdir(dirname(file), { recursive: true });
     await writeFile(file, renderPage(page, template, render));
   })
+);
+await writeFile(
+  join(DIST_DIR, 'search-index.json'),
+  JSON.stringify(buildSearchIndex(await loadDocs()))
 );
 await rm(SSR_DIR, { recursive: true, force: true });
 

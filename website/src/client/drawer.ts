@@ -32,8 +32,12 @@ if (button && drawer) {
     }
   });
   // Safari does not focus a link on a click, so the browser would not return
-  // the focus there.
-  drawer.addEventListener('close', () => button.focus());
+  // the focus there. After Back the page keeps its place.
+  drawer.addEventListener('close', () => {
+    button.focus({ preventScroll: true });
+  });
+  // An open drawer would be open again after Back
+  window.addEventListener('pagehide', () => drawer.close());
 
   // A wide page hides the drawer, and an open one would still block the page
   matchMedia('(min-width: 941px)').addEventListener('change', () => {

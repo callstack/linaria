@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { nextTheme, saveTheme } from '../../src/client/theme-core.js';
+import {
+  nextTheme,
+  saveTheme,
+  switchLabel,
+} from '../../src/client/theme-core.js';
 import { dark, light } from '../../src/theme/palette.js';
 
 /**
@@ -48,6 +52,12 @@ test('the switch goes to the other theme', () => {
   assert.equal(nextTheme(undefined, false), 'dark');
   assert.equal(nextTheme('dark', false), 'light');
   assert.equal(nextTheme('light', true), 'dark');
+});
+
+test('the label of the switch says what a click will do', () => {
+  assert.equal(switchLabel(undefined, true), 'Switch to the light theme');
+  assert.equal(switchLabel(undefined, false), 'Switch to the dark theme');
+  assert.equal(switchLabel('dark', false), 'Switch to the light theme');
 });
 
 test('a blocked storage does not break the switch', () => {

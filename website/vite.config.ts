@@ -7,21 +7,36 @@ import { defineConfig, type Plugin } from 'vite';
 import { WEBSITE_DIR } from './scripts/site.js';
 import type { render } from './src/entry-prerender.tsx';
 
-// The build writes every page into dist/ with scripts/build-pages.js. The dev
-// server renders the same pages on request.
+// The build writes every page and the search index into dist/ with
+// scripts/build-pages.js. The dev server makes the same on request.
 const pages = (): Plugin => ({
   name: 'linaria-site-pages',
   apply: 'serve',
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const { pathname } = new URL(req.url ?? '/', 'http://localhost');
+      const isIndex = pathname === '/search-index.json';
       const isPage = pathname.endsWith('/') || pathname.endsWith('.html');
-      if (!isPage || (req.method !== 'GET' && req.method !== 'HEAD')) {
+      if (
+        !(isPage || isIndex) ||
+        (req.method !== 'GET' && req.method !== 'HEAD')
+      ) {
         next();
         return;
       }
 
       const respond = async () => {
+        if (isIndex) {
+          const { loadDocs } = await import('./scripts/docs.js');
+          const { buildSearchIndex } = await import(
+            './scripts/search-index.js'
+          );
+          const json = JSON.stringify(buildSearchIndex(await loadDocs()));
+          res.setHeader('Content-Type', 'application/json');
+          res.end(req.method === 'HEAD' ? undefined : json);
+          return;
+        }
+
         const { loadPages, renderPage } = await import('./scripts/pages.js');
         const page = (await loadPages()).find(({ path }) => path === pathname);
         if (page === undefined) {

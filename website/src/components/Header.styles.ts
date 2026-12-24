@@ -6,6 +6,14 @@ export const top = css`
   display: flex;
   gap: 36px;
   padding: 22px 0;
+
+  @media (max-width: 940px) {
+    gap: 20px;
+  }
+
+  @media (max-width: 374px) {
+    gap: 12px;
+  }
 `;
 
 export const brand = css`
@@ -15,6 +23,13 @@ export const brand = css`
     display: block;
     height: 32px;
     width: auto;
+  }
+
+  /* The logo and three controls fit in the 280 px of a small phone */
+  @media (max-width: 374px) {
+    svg {
+      height: 24px;
+    }
   }
 `;
 
@@ -48,6 +63,10 @@ export const tools = css`
   display: flex;
   gap: 14px;
   margin-left: auto;
+
+  @media (max-width: 940px) {
+    gap: 8px;
+  }
 `;
 
 export const search = css`
@@ -72,8 +91,18 @@ export const search = css`
     border-color: var(--muted);
   }
 
+  /* A narrow header has only the word "Search" */
   @media (max-width: 940px) {
-    display: none;
+    padding: 6px 10px;
+
+    kbd,
+    span span {
+      display: none;
+    }
+  }
+
+  @media (max-width: 374px) {
+    padding: 6px 8px;
   }
 `;
 
@@ -104,10 +133,14 @@ export const menu = css`
   border: 1px solid var(--line);
   border-radius: 3px;
   font-size: 14px;
-  padding: 6px 14px;
+  padding: 6px 10px;
 
   &:hover {
     border-color: var(--muted);
+  }
+
+  @media (max-width: 374px) {
+    padding: 6px 8px;
   }
 
   @media (min-width: 941px) {
