@@ -78,10 +78,21 @@ export const loadPages = async () => {
  * @param {(view: View) => string} render
  */
 export const renderPage = (page, template, render) => {
+  const title = escapeHtml(page.title);
+  const description = escapeHtml(page.description);
+  const url = escapeHtml(SITE_ORIGIN + page.path);
   const head = [
-    `<title>${escapeHtml(page.title)}</title>`,
-    `<meta name="description" content="${escapeHtml(page.description)}">`,
-    `<link rel="canonical" href="${escapeHtml(SITE_ORIGIN + page.path)}">`,
+    `<title>${title}</title>`,
+    `<meta name="description" content="${description}">`,
+    `<link rel="canonical" href="${url}">`,
+    `<meta property="og:title" content="${title}">`,
+    `<meta property="og:description" content="${description}">`,
+    `<meta property="og:url" content="${url}">`,
+    `<meta property="og:image" content="${escapeHtml(SITE_ORIGIN)}/og.png">`,
+    `<meta name="twitter:card" content="summary_large_image">`,
+    ...(page.view.kind === 'not-found'
+      ? ['<meta name="robots" content="noindex">']
+      : []),
   ].join('\n    ');
   // Replacer functions: in a string, `$&` and the like would be special.
   return template

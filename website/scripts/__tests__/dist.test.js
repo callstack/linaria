@@ -176,3 +176,21 @@ test('every page has the search dialog, closed', () => {
     assert.doesNotMatch(dialog, /\sopen/, file);
   }
 });
+
+test('sitemap and llms.txt cover every page', () => {
+  assert.equal((read('sitemap.xml').match(/<loc>/g) ?? []).length, 17);
+  assert.equal((read('llms.txt').match(/^- \[/gm) ?? []).length, 16);
+  assert.match(read('404.html'), /noindex/);
+});
+
+test('the icon and the social image that the pages name exist', () => {
+  for (const file of htmlFilesUnder('.')) {
+    const html = read(file);
+    assert.match(html, /<link rel="icon"[^>]+href="\/favicon\.svg"/, file);
+    assert.match(html, /content="https:\/\/linaria\.dev\/og\.png"/, file);
+  }
+  assert.ok(exists('favicon.svg'));
+  const png = readFileSync(join(DIST, 'og.png'));
+  // The size in the header of the PNG
+  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+});

@@ -22,3 +22,36 @@ test('renderPage escapes the title and the description', () => {
   assert.match(html, /<link rel="canonical" href="https:\/\/linaria\.dev\/">/);
   assert.match(html, /<body><p>ok<\/p><\/body>/);
 });
+
+test('renderPage writes the social tags, escaped', () => {
+  /** @type {import('../../src/types').Page} */
+  const page = {
+    path: '/a&b/',
+    file: 'a/index.html',
+    title: 'A & B <x> "y"',
+    description: 'say "hi" & <go>',
+    view: { kind: 'not-found', version: '0' },
+  };
+  const html = renderPage(page, '<!--head-->', () => '');
+  for (const tag of [
+    '<meta property="og:title" content="A &amp; B &lt;x&gt; &quot;y&quot;">',
+    '<meta property="og:description" content="say &quot;hi&quot; &amp; &lt;go&gt;">',
+    '<meta property="og:url" content="https://linaria.dev/a&amp;b/">',
+    '<meta property="og:image" content="https://linaria.dev/og.png">',
+    '<meta name="twitter:card" content="summary_large_image">',
+  ]) {
+    assert.ok(html.includes(tag), `${tag} is not in:\n${html}`);
+  }
+});
+
+test('only the page of a missing address is kept out of search engines', () => {
+  const page = { path: '/', file: 'index.html', title: 'T', description: 'D' };
+  /** @param {import('../../src/types').View} view */
+  const head = (view) => renderPage({ ...page, view }, '<!--head-->', () => '');
+  const noindex = /<meta name="robots" content="noindex">/;
+  assert.match(head({ kind: 'not-found', version: '0' }), noindex);
+  assert.doesNotMatch(
+    head({ kind: 'landing', version: '0', samples: [] }),
+    noindex
+  );
+});
