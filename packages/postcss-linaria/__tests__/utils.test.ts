@@ -20,6 +20,19 @@ describe('createPlaceholder', () => {
     expect(result).toEqual(`.${placeholderText}${expressionCounter}`);
   });
 
+  it('should create a placeholder for a selector expression in a CRLF file', () => {
+    const sourceAsString = `
+      css\`
+        \${expr} {
+          color: black;
+        }
+      \`;
+    `.replace(/\n/g, '\r\n');
+    const indexAfterExpression = sourceAsString.indexOf('}') + 1;
+    const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
+    expect(result).toEqual(`.${placeholderText}0`);
+  });
+
   it('should create a placeholder for a property expression', () => {
     const expressionCounter = 0;
     const sourceAsString = `

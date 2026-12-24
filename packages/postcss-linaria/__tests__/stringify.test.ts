@@ -536,6 +536,16 @@ export const style = {
     expect(output).toEqual(source);
   });
 
+  it.each(Object.entries(sourceWithExpression))(
+    'should keep CRLF line endings (%s)',
+    (_name, lfSource) => {
+      const { source, ast } = createTestAst(lfSource.replace(/\n/g, '\r\n'));
+      const output = ast.toString(syntax);
+
+      expect(output).toEqual(source);
+    }
+  );
+
   it('should deal with multi-line rules', () => {
     const { source, ast } = createTestAst(`
       css\`

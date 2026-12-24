@@ -35,7 +35,11 @@ const generateStyleTextWithExpressionPlaceholders = (
     const expr = node.quasi.expressions[i];
     const nextTemplate = node.quasi.quasis[i + 1];
     if (template) {
-      styleText += template.value.raw;
+      // `value.raw` has CRLF normalized to LF, which would lose the line endings
+      // and shift every offset, so take the text from the source instead.
+      styleText += template.range
+        ? sourceAsString.slice(template.range[0], template.range[1])
+        : template.value.raw;
 
       if (expr && nextTemplate && nextTemplate.range && template.range) {
         const exprText = sourceAsString.slice(

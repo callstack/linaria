@@ -119,6 +119,26 @@ describe('stylelint', () => {
     `);
   });
 
+  it('should keep CRLF line endings when fixing', async () => {
+    const source = `
+      css\`
+        \${expr1} {
+          COLOR: \${expr2};
+        }
+      \`;
+    `.replace(/\n/g, '\r\n');
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: { 'property-case': 'lower' },
+      } as Config,
+      fix: true,
+      configBasedir,
+    });
+    expect(result.output).toEqual(source.replace('COLOR', 'color'));
+  });
+
   it('should lint top-level declarations as template literal CSS', async () => {
     const source = `
 import { css } from '@linaria/core';
