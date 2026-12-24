@@ -32,5 +32,5 @@ jobs:
         with:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           BRANCH: gh-pages
-          FOLDER: website
+          FOLDER: website/dist
           CLEAN: true

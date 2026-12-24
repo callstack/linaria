@@ -1,5 +1,14 @@
 {
   "extends": "./tsconfig.json",
   "exclude": ["node_modules"],
-  "include": ["packages/**/*.ts", "packages/**/*.js", "packages/**/*.tsx"]
+  "include": [
+    "packages/**/*.ts",
+    "packages/**/*.js",
+    "packages/**/*.tsx",
+    "website/scripts/**/*.js",
+    "website/src/**/*.ts",
+    "website/src/**/*.tsx",
+    "website/src/**/*.js",
+    "website/vite.config.ts"
+  ]
 }

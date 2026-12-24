@@ -1,0 +1,27 @@
+// Writes every page into dist/. Runs after the client build, which leaves the
+// template there, and the SSR build, which leaves the renderer in dist/.ssr.
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+
+import { loadPages, renderPage } from './pages.js';
+import { DIST_DIR } from './site.js';
+
+const SSR_DIR = join(DIST_DIR, '.ssr');
+
+const { render } = await import(
+  pathToFileURL(join(SSR_DIR, 'entry-prerender.js')).href
+);
+const template = await readFile(join(DIST_DIR, 'index.html'), 'utf8');
+const pages = await loadPages();
+
+await Promise.all(
+  pages.map(async (page) => {
+    const file = join(DIST_DIR, page.file);
+    await mkdir(dirname(file), { recursive: true });
+    await writeFile(file, renderPage(page, template, render));
+  })
+);
+await rm(SSR_DIR, { recursive: true, force: true });
+
+console.log(`pages: ${pages.length} written`);

@@ -34,6 +34,10 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "linaria-website#test": {
+      "dependsOn": ["linaria-website#build"],
+      "cache": false
+    },
     "test:dts": {
       "dependsOn": ["build:declarations", "^build:declarations"],
       "cache": false
