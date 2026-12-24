@@ -22,6 +22,13 @@ type Component<TProps> =
 
 type Has<T, TObj> = [T] extends [TObj] ? T : T & TObj;
 
+// `styled` copies the keys of `style` next to the CSS variables and never reads its values.
+// They can be wider than in CSSProperties, e.g. Framer Motion also accepts motion values there.
+// `length` keeps out a `style` that is not a plain object: a string, a function or an array.
+type StyleObject = { [K in keyof React.CSSProperties]?: unknown } & {
+  length?: never;
+};
+
 type CSSVariableValue = string | number | null | void;
 
 type Options = {
@@ -135,8 +142,8 @@ function styled(
 ): (error: 'The target component should have a className prop') => void;
 // Property-based interpolation is allowed only if `style` property exists
 function styled<
-  TProps extends Has<TMustHave, { style?: React.CSSProperties }>,
-  TMustHave extends { style?: React.CSSProperties },
+  TProps extends Has<TMustHave, { style?: StyleObject }>,
+  TMustHave extends { style?: StyleObject },
   TConstructor extends Component<TProps>,
 >(
   componentWithStyle: TConstructor & Component<TProps>
