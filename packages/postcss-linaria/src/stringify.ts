@@ -27,7 +27,7 @@ const commentPlaceholderPattern = new RegExp(
 // (`.` or `--`) `createPlaceholder` may have prefixed it with to keep it
 // parseable in its original context. Global so that adjacent placeholders,
 // as in an attribute selector like `[${a}][${b}]`, are all substituted. The
-// terminator is there when a digit follows the expression in the source.
+// terminator is there when a digit or a `z` follows the expression in the source.
 const placeholderOccurrencePattern = new RegExp(
   `(?:\\.|--)?${placeholderText}(\\d+)${indexTerminator}?`,
   'g'
