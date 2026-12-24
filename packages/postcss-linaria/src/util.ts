@@ -16,7 +16,7 @@ const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
   const isSingleLineRule =
     line.indexOf('{', indexAfterExpression) > 0 &&
     line.indexOf('}', indexAfterExpression) > 0;
-  return isSingleLineRule || line[line.length - 2] === '{';
+  return isSingleLineRule || /\{\r?\n$/.test(line);
 };
 
 const isProperty = (sourceAsString: string, indexAfterExpression: number) => {
