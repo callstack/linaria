@@ -521,6 +521,8 @@ const configs = [
       'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
       // The resolver does not read `exports`, which is all that vite has; tsc checks the imports
       'import/no-unresolved': 0,
+      // The modules of the site export by name, also when there is one export
+      'import/prefer-default-export': 0,
       // The scripts run in Node, which has iterators
       'no-restricted-syntax': noRestrictedSyntax,
     },

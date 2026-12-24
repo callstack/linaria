@@ -3,16 +3,11 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { escapeHtml } from './escape-html.js';
 import { REPO_ROOT, SITE_ORIGIN } from './site.js';
 
 /** @typedef {import('../src/types').Page} Page */
 /** @typedef {import('../src/types').View} View */
-
-/** @type {Record<string, string>} */
-const ENTITIES = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' };
-
-/** @param {string} text */
-const escapeHtml = (text) => text.replace(/[&<>"]/g, (char) => ENTITIES[char]);
 
 /** @returns {Promise<string>} */
 const readVersion = async () => {

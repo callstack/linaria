@@ -559,12 +559,21 @@ importers:
       '@wyw-in-js/vite':
         specifier: 2.8.0
         version: 2.8.0(typescript@5.9.3)(vite@8.3.7(@types/node@26.6.6)(esbuild@0.28.1)(jiti@2.6.1)(terser@5.51.4)(yaml@2.9.1))
+      github-slugger:
+        specifier: ^2.0.0
+        version: 2.0.0
+      marked:
+        specifier: ^18.4.4
+        version: 18.4.4
       react:
         specifier: ^16.14.0
         version: 16.14.0
       react-dom:
         specifier: ^16.14.0
         version: 16.14.0(react@16.14.0)
+      shiki:
+        specifier: ^4.6.0
+        version: 4.6.0
       typescript:
         specifier: ^5.9.3
         version: 5.9.3
@@ -6367,6 +6376,11 @@ packages:
   map-obj@4.3.0:
     resolution: {integrity: sha512-hdN1wVrZbb29eBGiGjJbeP8JbKjq1urkHJ/LIP/NY48MZ1QVXUsQBV1G1zvYFHn1XE06cwjBsOI2K3Ulnj1YXQ==}
     engines: {node: '>=8'}
+
+  marked@18.4.4:
+    resolution: {integrity: sha512-ckL5Z3LCJOwBqkBvc8CyXeLTQEuudO3UPs7aqAt//ffRQX8vsX/T5aIHmyl4ppMXUwQbZCRzGCQVtlYRgPbGkA==}
+    engines: {node: '>= 20'}
+    hasBin: true
 
   math-intrinsics@1.1.0:
     resolution: {integrity: sha512-/IXtbwEk5HTPyEwyKX6hGkYXxM9nbj64B+ilVJnC/R6B0pH5G4V3b0pVbL7DBj4tkhBAppbQUlf6F6Xl9LHu1g==}
@@ -14847,6 +14861,8 @@ snapshots:
   map-obj@1.0.1: {}
 
   map-obj@4.3.0: {}
+
+  marked@18.4.4: {}
 
   math-intrinsics@1.1.0: {}
 

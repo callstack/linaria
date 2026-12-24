@@ -17,8 +17,11 @@
     "@types/react": ">=16",
     "@types/react-dom": "^18.3.0",
     "@wyw-in-js/vite": "2.8.0",
+    "github-slugger": "^2.0.0",
+    "marked": "^18.4.4",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",
+    "shiki": "^4.6.0",
     "typescript": "^5.9.3",
     "vite": "^8.3.7"
   }
