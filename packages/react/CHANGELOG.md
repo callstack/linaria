@@ -1,5 +1,12 @@
 # Change Log
 
+## 8.5.2
+
+### Patch Changes
+
+- 3af0fa9: Allow function interpolations in `styled(Component)` when the component's `style` prop accepts more than `CSSProperties`, e.g. `motion.div` from Framer Motion.
+  - @linaria/core@8.5.2
+
 ## 8.5.1
 
 ### Patch Changes

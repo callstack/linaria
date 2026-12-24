@@ -1,5 +1,13 @@
 # Change Log
 
+## 8.5.2
+
+### Patch Changes
+
+- b8e66e0: Fix templates in files with CRLF line endings. `stylelint --fix` rewrote their line endings, warnings pointed at wrong positions, and an expression before `{` at the end of a line was not read as a selector.
+- d5ec420: Keep expressions that are followed by a digit when stringifying. `stylelint --fix` could replace `${color}80` with a placeholder or with another expression, or drop the `0` of `${size}0px`.
+- e8f5d58: Don't extract templates nested inside another template's expression, which duplicated their source when stringifying (e.g. with `stylelint --fix`).
+
 ## 8.5.1
 
 ### Patch Changes
