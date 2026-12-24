@@ -381,7 +381,7 @@ export default (config) => {
 
 After all of that, you should be able to run `npm build`, and it should have no errors.
 
-To test that everthing is working, go to a file, for example `components/Header/index.js`, and create a class name.
+To test that everything is working, go to a file, for example `components/Header/index.js`, and create a class name.
 
 ```js
 import { h } from 'preact';
