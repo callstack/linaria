@@ -858,4 +858,19 @@ export const style = {
     const output = ast.toString(syntax);
     expect(output).toEqual(source);
   });
+
+  it('should not duplicate templates nested inside an expression', () => {
+    const { source, ast } = createTestAst(`
+      const Title = styled.div\`
+        color: red;
+        \${(props) =>
+          props.big &&
+          css\`
+            font-size: 2em;
+          \`}
+      \`;
+    `);
+    const output = ast.toString(syntax);
+    expect(output).toEqual(source);
+  });
 });
