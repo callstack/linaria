@@ -1,0 +1,114 @@
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { lexer } from 'marked';
+
+import { DOC_GROUPS, docPath } from './docs-manifest.js';
+import { resolveLink } from './links.js';
+import { renderMarkdown, textOf } from './markdown.js';
+import { DOCS_DIR, REPO_ROOT } from './site.js';
+
+/** @typedef {import('../src/types').Doc} Doc */
+
+const DESCRIPTION_LENGTH = 160;
+
+/** @param {string} file */
+const read = (file) => readFileSync(join(DOCS_DIR, file), 'utf8');
+
+/** @returns {import('./links.js').LinkIndex} */
+const createIndex = () => {
+  /** @type {Map<string, string[]>} */
+  const idsByFile = new Map();
+  return {
+    ids: (file) => {
+      let ids = idsByFile.get(file);
+      if (!ids) {
+        const { titleId, headings } = renderMarkdown(read(file));
+        ids = [titleId, ...headings.map(({ id }) => id)];
+        idsByFile.set(file, ids);
+      }
+      return ids;
+    },
+    exists: (repoPath) => existsSync(join(REPO_ROOT, repoPath)),
+    isDirectory: (repoPath) =>
+      statSync(join(REPO_ROOT, repoPath)).isDirectory(),
+  };
+};
+
+/**
+ * The first paragraph as plain text, cut between words.
+ *
+ * @param {string} source
+ */
+const describe = (source) => {
+  const paragraph = lexer(source).find(({ type }) => type === 'paragraph');
+  const text = textOf(paragraph ? [paragraph] : []);
+  if (text.length <= DESCRIPTION_LENGTH) {
+    return text;
+  }
+  const start = text.slice(0, DESCRIPTION_LENGTH - 1);
+  return `${start.slice(0, start.lastIndexOf(' '))}…`;
+};
+
+/**
+ * The documents of `docs/` in the order of the manifest. Throws one error
+ * with everything that is wrong with them.
+ *
+ * @returns {Promise<Doc[]>}
+ */
+export const loadDocs = async () => {
+  /** @type {string[]} */
+  const problems = [];
+  const index = createIndex();
+  const entries = DOC_GROUPS.flatMap(({ title, docs }) =>
+    docs.map((doc) => ({ ...doc, group: title }))
+  );
+  const listed = new Set(entries.map(({ file }) => file));
+  const files = new Set(
+    readdirSync(DOCS_DIR).filter((file) => file.endsWith('.md'))
+  );
+
+  for (const file of files) {
+    if (!listed.has(file)) {
+      problems.push(`${file}: it is not in docs-manifest.js`);
+    }
+  }
+
+  const docs = entries.flatMap(({ file, group, label, description }) => {
+    if (!files.has(file)) {
+      problems.push(`${file}: it is in docs-manifest.js but not in docs/`);
+      return [];
+    }
+    const source = read(file);
+    const rendered = renderMarkdown(source, {
+      resolveLink: (href) => {
+        const link = resolveLink(href, file, index);
+        if ('error' in link) {
+          problems.push(`${file}: ${href}: ${link.error}`);
+          return href;
+        }
+        return link.href;
+      },
+    });
+    return {
+      ...rendered,
+      file,
+      path: docPath(file),
+      group,
+      label: label ?? rendered.title,
+      description: description ?? describe(source),
+    };
+  });
+
+  if (problems.length > 0) {
+    throw new Error(`docs/ has problems:\n${problems.join('\n')}`);
+  }
+
+  /** @param {{ path: string, label: string } | undefined} doc */
+  const linkTo = (doc) => (doc ? { path: doc.path, label: doc.label } : null);
+  return docs.map((doc, i) => ({
+    ...doc,
+    prev: linkTo(docs[i - 1]),
+    next: linkTo(docs[i + 1]),
+  }));
+};

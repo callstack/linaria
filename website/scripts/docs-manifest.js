@@ -1,0 +1,57 @@
+/**
+ * The menu of the docs. `label` replaces the title of the document in it,
+ * `description` replaces the document's first paragraph.
+ *
+ * @type {{ title: string, docs: { file: string, label?: string, description?: string }[] }[]}
+ */
+export const DOC_GROUPS = [
+  {
+    title: 'Getting started',
+    docs: [
+      {
+        file: 'GETTING_STARTED.md',
+        // Its first paragraph is the "or" between two commands
+        description:
+          'Linaria can be used with any framework, with additional helpers for React.',
+      },
+      { file: 'BUNDLERS_INTEGRATION.md' },
+      { file: 'BENEFITS.md', label: 'Why Linaria' },
+    ],
+  },
+  {
+    title: 'Styling',
+    docs: [
+      { file: 'BASICS.md' },
+      { file: 'DYNAMIC_STYLES.md', label: 'Dynamic styles' },
+      { file: 'THEMING.md' },
+      { file: 'ATOMIC_CSS.md' },
+      { file: 'CRITICAL_CSS.md', label: 'Critical CSS' },
+    ],
+  },
+  {
+    title: 'Tooling',
+    docs: [
+      { file: 'TYPESCRIPT.md', label: 'TypeScript' },
+      { file: 'LINTING.md' },
+      { file: 'CLI.md' },
+    ],
+  },
+  {
+    title: 'Reference',
+    docs: [
+      { file: 'API.md' },
+      { file: 'CONFIGURATION.md' },
+      { file: 'FEATURE_FLAGS.md' },
+    ],
+  },
+  {
+    title: 'More',
+    docs: [{ file: 'HOW_IT_WORKS.md' }, { file: 'MIGRATION_GUIDE.md' }],
+  },
+];
+
+/** @param {string} file a file of `docs/` */
+export const docPath = (file) =>
+  file === 'GETTING_STARTED.md'
+    ? '/docs/'
+    : `/docs/${file.replace(/\.md$/, '').toLowerCase().replaceAll('_', '-')}/`;

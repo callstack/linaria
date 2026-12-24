@@ -69,7 +69,7 @@ const rawTextOf = (tokens) =>
     .join('');
 
 /** @param {Token[]} tokens */
-const textOf = (tokens) => rawTextOf(tokens).replace(/\s+/g, ' ').trim();
+export const textOf = (tokens) => rawTextOf(tokens).replace(/\s+/g, ' ').trim();
 
 /**
  * Renders a document of `docs/`. Its first heading is the title and is not a

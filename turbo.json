@@ -34,6 +34,11 @@
       "dependsOn": ["^build"],
       "cache": false
     },
+    "linaria-website#build": {
+      "dependsOn": ["^build"],
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/docs/**"],
+      "outputs": ["dist/**"]
+    },
     "linaria-website#test": {
       "dependsOn": ["linaria-website#build"],
       "cache": false
