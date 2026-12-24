@@ -157,6 +157,30 @@ describe('stringify', () => {
       expect(output).toEqual(source);
     });
 
+    // The digits after the expression must not be read as part of the index of
+    // its placeholder.
+    it.each([
+      ['a value', `color: \${a}80;`],
+      ['a value with two expressions', `margin: \${a}0px \${b}1px;`],
+      ['at-rule params', `@media (min-width: \${a}0px) { color: red; }`],
+      ['a selector', `.col-\${a}5 {\n    color: red;\n  }`],
+      ['a value with a `z` after it', `margin: \${a}z1 \${b}px;`],
+    ])('should keep the text right after an expression in %s', (_, css) => {
+      const { source, ast } = createTestAst(`css\`\n  ${css}\n\`;`);
+      const output = ast.toString(syntax);
+      expect(output).toEqual(source);
+    });
+
+    it('should keep the digits after an expression in a value that a rule changed', () => {
+      const { source, ast } = createTestAst(
+        `css\`\n  border: 1px SOLID \${a}80;\n\`;`
+      );
+      const border = (ast.nodes[0] as Root).nodes[0] as Declaration;
+      border.value = border.value.replace('SOLID', 'solid');
+      const output = ast.toString(syntax);
+      expect(output).toEqual(source.replace('SOLID', 'solid'));
+    });
+
     it('should stringify adjacent expressions when an index is two digits', () => {
       const { source, ast } = createTestAst(
         adjacentExpressionsWithDoubleDigitIndex

@@ -56,21 +56,33 @@ const isRuleSet = (sourceAsString: string, indexAfterExpression: number) => {
 
 export const placeholderText = 'pcss-lin';
 
+// Ends the index of a placeholder when the source continues with a digit, so
+// that `${a}80` becomes `pcss-lin0z80` and not `pcss-lin080`. A `z` in the
+// source needs it too, or it would be taken for the terminator.
+export const indexTerminator = 'z';
+
+const terminatedCharacterPattern = new RegExp(`[\\d${indexTerminator}]`);
+
 export const createPlaceholder = (
   i: number,
   sourceAsString: string,
   indexAfterExpression: number
 ): string => {
+  const nextCharacter = sourceAsString.charAt(indexAfterExpression);
+  const index = terminatedCharacterPattern.test(nextCharacter)
+    ? `${i}${indexTerminator}`
+    : `${i}`;
+
   if (isSelector(sourceAsString, indexAfterExpression)) {
-    return `.${placeholderText}${i}`;
+    return `.${placeholderText}${index}`;
   }
   if (isProperty(sourceAsString, indexAfterExpression)) {
-    return `--${placeholderText}${i}`;
+    return `--${placeholderText}${index}`;
   }
   if (isRuleSet(sourceAsString, indexAfterExpression)) {
     return `/* ${placeholderText}:${i} */`;
   }
 
   // assume it's a property value or part of another string;
-  return `${placeholderText}${i}`;
+  return `${placeholderText}${index}`;
 };

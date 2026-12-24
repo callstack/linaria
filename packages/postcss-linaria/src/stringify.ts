@@ -16,7 +16,7 @@ import {
   isOriginalField,
   isOriginalRaw,
 } from './originalState';
-import { placeholderText } from './util';
+import { indexTerminator, placeholderText } from './util';
 
 const commentPlaceholderPattern = new RegExp(
   `/\\*\\s*${placeholderText}:(\\d+)\\s*\\*/`,
@@ -26,9 +26,10 @@ const commentPlaceholderPattern = new RegExp(
 // Matches one placeholder occurrence, together with the synthetic marker
 // (`.` or `--`) `createPlaceholder` may have prefixed it with to keep it
 // parseable in its original context. Global so that adjacent placeholders,
-// as in an attribute selector like `[${a}][${b}]`, are all substituted.
+// as in an attribute selector like `[${a}][${b}]`, are all substituted. The
+// terminator is there when a digit or a `z` follows the expression in the source.
 const placeholderOccurrencePattern = new RegExp(
-  `(?:\\.|--)?${placeholderText}(\\d+)`,
+  `(?:\\.|--)?${placeholderText}(\\d+)${indexTerminator}?`,
   'g'
 );
 
