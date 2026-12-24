@@ -12,18 +12,24 @@ import { DOCS_DIR, REPO_ROOT } from './site.js';
 
 const DESCRIPTION_LENGTH = 160;
 
-/** @param {string} file */
-const read = (file) => readFileSync(join(DOCS_DIR, file), 'utf8');
-
-/** @returns {import('./links.js').LinkIndex} */
-const createIndex = () => {
+/**
+ * @param {string} docsDir
+ * @returns {import('./links.js').LinkIndex}
+ */
+const createIndex = (docsDir) => {
   /** @type {Map<string, string[]>} */
   const idsByFile = new Map();
   return {
     ids: (file) => {
+      const path = join(docsDir, file);
+      if (!existsSync(path)) {
+        return []; // loadDocs lists the missing document itself
+      }
       let ids = idsByFile.get(file);
       if (!ids) {
-        const { titleId, headings } = renderMarkdown(read(file));
+        const { titleId, headings } = renderMarkdown(
+          readFileSync(path, 'utf8')
+        );
         ids = [titleId, ...headings.map(({ id }) => id)];
         idsByFile.set(file, ids);
       }
@@ -54,18 +60,19 @@ const describe = (source) => {
  * The documents of `docs/` in the order of the manifest. Throws one error
  * with everything that is wrong with them.
  *
+ * @param {string} [docsDir] another folder, for the tests
  * @returns {Promise<Doc[]>}
  */
-export const loadDocs = async () => {
+export const loadDocs = async (docsDir = DOCS_DIR) => {
   /** @type {string[]} */
   const problems = [];
-  const index = createIndex();
+  const index = createIndex(docsDir);
   const entries = DOC_GROUPS.flatMap(({ title, docs }) =>
     docs.map((doc) => ({ ...doc, group: title }))
   );
   const listed = new Set(entries.map(({ file }) => file));
   const files = new Set(
-    readdirSync(DOCS_DIR).filter((file) => file.endsWith('.md'))
+    readdirSync(docsDir).filter((file) => file.endsWith('.md'))
   );
 
   for (const file of files) {
@@ -79,7 +86,7 @@ export const loadDocs = async () => {
       problems.push(`${file}: it is in docs-manifest.js but not in docs/`);
       return [];
     }
-    const source = read(file);
+    const source = readFileSync(join(docsDir, file), 'utf8');
     const rendered = renderMarkdown(source, {
       resolveLink: (href) => {
         const link = resolveLink(href, file, index);
