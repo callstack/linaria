@@ -1,5 +1,5 @@
 import GithubSlugger from 'github-slugger';
-import { Marked } from 'marked';
+import { Marked, Renderer } from 'marked';
 
 import { highlight } from './highlight.js';
 
@@ -93,7 +93,11 @@ export const renderMarkdown = (source, { resolveLink } = {}) => {
     renderer: {
       code({ text, lang }) {
         const language = lang?.trim().split(/\s+/)[0];
-        return `<pre><code>${highlight(text, language)}</code></pre>\n`;
+        // It may scroll sideways, and the keyboard scrolls what has the focus
+        return `<pre tabindex="0"><code>${highlight(
+          text,
+          language
+        )}</code></pre>\n`;
       },
       heading(token) {
         const heading = headings.get(token);
@@ -103,6 +107,12 @@ export const renderMarkdown = (source, { resolveLink } = {}) => {
         const { depth, id } = heading;
         const content = this.parser.parseInline(token.tokens);
         return `<h${depth} id="${id}">${content}</h${depth}>\n`;
+      },
+      table(token) {
+        // The box scrolls a wide table: a table that did so itself would lose
+        // its meaning to screen readers
+        const table = Renderer.prototype.table.call(this, token);
+        return `<div tabindex="0">${table}</div>\n`;
       },
     },
   });

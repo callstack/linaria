@@ -29,6 +29,20 @@ const contrast = (text, ground) => {
   return (high + 0.05) / (low + 0.05);
 };
 
+/**
+ * An `rgba()` colour laid over a `#rrggbb` ground.
+ * @param {string} rgba
+ * @param {string} ground
+ */
+const composite = (rgba, ground) => {
+  const [r, g, b, alpha] = (rgba.match(/[\d.]+/g) ?? []).map(Number);
+  const channels = [r, g, b].map((channel, i) => {
+    const under = parseInt(ground.slice(1 + i * 2, 3 + i * 2), 16);
+    return Math.round(channel * alpha + under * (1 - alpha));
+  });
+  return `#${channels.map((c) => c.toString(16).padStart(2, '0')).join('')}`;
+};
+
 test('the switch goes to the other theme', () => {
   assert.equal(nextTheme(undefined, true), 'light');
   assert.equal(nextTheme(undefined, false), 'dark');
@@ -62,5 +76,26 @@ test('text keeps a contrast of 4.5 in both themes', () => {
     for (const text of ['ink', 'soft']) {
       assert.ok(contrast(theme[text], theme.panel) >= 4.5, `${text} on panel`);
     }
+  }
+});
+
+test('code keeps a contrast of 4.5 on the ground of its block', () => {
+  for (const theme of [light, dark]) {
+    for (const text of [
+      'leaf',
+      'codeKeyword',
+      'codeString',
+      'codeProperty',
+      'codeType',
+      'codeComment',
+      'codeInserted',
+      'codeDeleted',
+      'codeChanged',
+    ]) {
+      assert.ok(theme[text], text);
+      assert.ok(contrast(theme[text], theme.sheet) >= 4.5, `${text} on sheet`);
+    }
+    const travel = composite(theme.travelBg, theme.sheet);
+    assert.ok(contrast(theme.travelText, travel) >= 4.5, 'travelText');
   }
 });

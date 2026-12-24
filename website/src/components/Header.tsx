@@ -3,6 +3,7 @@ import { wrap } from '../theme/base.styles';
 
 import {
   brand,
+  menu,
   nav,
   release,
   search,
@@ -12,9 +13,14 @@ import {
 } from './Header.styles';
 import { Logo } from './Logo';
 
-type Props = { version: string; current?: 'docs' };
+type Props = {
+  version: string;
+  current?: 'docs';
+  /** The id of the menu that a narrow page opens as a drawer. */
+  menuId?: string;
+};
 
-export const Header = ({ version, current }: Props) => (
+export const Header = ({ version, current, menuId }: Props) => (
   <header className={wrap}>
     <div className={top}>
       <a className={brand} href="/" aria-label="Linaria">
@@ -29,7 +35,12 @@ export const Header = ({ version, current }: Props) => (
         <a href={REPO_URL}>GitHub</a>
       </nav>
       <div className={tools}>
-        <button className={search} type="button" data-search-open="">
+        <button
+          className={search}
+          type="button"
+          data-search-open=""
+          data-needs-js=""
+        >
           <span>Search docs</span>
           <kbd>⌘K</kbd>
         </button>
@@ -39,9 +50,15 @@ export const Header = ({ version, current }: Props) => (
           type="button"
           aria-label="Switch the theme"
           data-theme-switch=""
+          data-needs-js=""
         >
           ◐
         </button>
+        {menuId && (
+          <a className={menu} href={`#${menuId}`} data-drawer-open="">
+            Menu
+          </a>
+        )}
       </div>
     </div>
   </header>

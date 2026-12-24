@@ -33,6 +33,9 @@ export const tokens = css`
       --code-token-comment: var(--code-comment);
       --code-token-punctuation: var(--ink);
       --code-token-link: var(--accent);
+      --code-token-inserted: var(--code-inserted);
+      --code-token-deleted: var(--code-deleted);
+      --code-token-changed: var(--code-changed);
     }
 
     /* The system decides until the visitor uses the switch */

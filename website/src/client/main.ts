@@ -1,5 +1,8 @@
 // The script of every page. The pages are static HTML, and the components that
 // make them are not in this bundle, so their styles are named here.
+import './anchor';
+import './copy';
+import './drawer';
 import './theme';
 
 import.meta.glob('../**/*.styles.ts', { eager: true });

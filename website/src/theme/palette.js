@@ -17,6 +17,9 @@
  * @property {string} codeProperty
  * @property {string} codeType
  * @property {string} codeComment
+ * @property {string} codeInserted
+ * @property {string} codeDeleted
+ * @property {string} codeChanged
  * @property {string} travelBg
  * @property {string} travelText
  */
@@ -37,6 +40,9 @@ export const light = {
   codeProperty: '#8a4a1c',
   codeType: '#7a5a94',
   codeComment: '#78687c',
+  codeInserted: '#47693a',
+  codeDeleted: '#b24592',
+  codeChanged: '#8a4a1c',
   travelBg: 'rgba(178, 69, 146, 0.11)',
   travelText: '#8f2f72',
 };
@@ -57,6 +63,9 @@ export const dark = {
   codeProperty: '#e0a878',
   codeType: '#c3a3df',
   codeComment: '#a594a8',
+  codeInserted: '#a3c48f',
+  codeDeleted: '#d069ae',
+  codeChanged: '#e0a878',
   travelBg: 'rgba(208, 105, 174, 0.18)',
   travelText: '#f0a3d6',
 };

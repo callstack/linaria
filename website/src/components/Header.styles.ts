@@ -90,3 +90,18 @@ export const toggle = css`
     border-color: var(--muted);
   }
 `;
+
+export const menu = css`
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  font-size: 14px;
+  padding: 6px 14px;
+
+  &:hover {
+    border-color: var(--muted);
+  }
+
+  @media (min-width: 941px) {
+    display: none;
+  }
+`;

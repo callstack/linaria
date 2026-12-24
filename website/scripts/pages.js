@@ -3,9 +3,12 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import { DOC_GROUPS } from './docs-manifest.js';
+import { loadDocs } from './docs.js';
 import { escapeHtml } from './escape-html.js';
-import { REPO_ROOT, SITE_ORIGIN } from './site.js';
+import { REPO_ROOT, REPO_URL, SITE_ORIGIN } from './site.js';
 
+/** @typedef {import('../src/types').Doc} Doc */
 /** @typedef {import('../src/types').Page} Page */
 /** @typedef {import('../src/types').View} View */
 
@@ -15,9 +18,39 @@ const readVersion = async () => {
   return JSON.parse(await readFile(manifest, 'utf8')).version;
 };
 
+/**
+ * @param {Doc} doc
+ * @param {Doc[]} docs
+ * @param {string} version
+ * @returns {Page}
+ */
+const docPage = (doc, docs, version) => ({
+  path: doc.path,
+  file: `${doc.path.slice(1)}index.html`,
+  title: `${doc.title} · Linaria`,
+  description: doc.description,
+  view: {
+    kind: 'doc',
+    version,
+    doc,
+    groups: DOC_GROUPS.map(({ title }) => ({
+      title,
+      items: docs
+        .filter(({ group }) => group === title)
+        .map(({ path, label }) => ({
+          path,
+          label,
+          current: path === doc.path,
+        })),
+    })),
+    editUrl: `${REPO_URL}/edit/master/docs/${doc.file}`,
+  },
+});
+
 /** @returns {Promise<Page[]>} */
 export const loadPages = async () => {
   const version = await readVersion();
+  const docs = await loadDocs();
   return [
     {
       path: '/',
@@ -27,6 +60,7 @@ export const loadPages = async () => {
         'Linaria extracts the styles you write next to your components into CSS files at build time. Values that change at runtime become CSS variables, so the browser never computes a style in JavaScript.',
       view: { kind: 'landing', version, samples: [] },
     },
+    ...docs.map((doc) => docPage(doc, docs, version)),
     {
       path: '/404.html',
       file: '404.html',

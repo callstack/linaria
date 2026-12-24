@@ -139,3 +139,11 @@ test('a section holds the text up to the next h2 or h3', () => {
     { id: 'three', heading: 'Three', text: 'End.' },
   ]);
 });
+
+test('what scrolls sideways takes the focus of the keyboard', () => {
+  const { html } = renderMarkdown(
+    '# T\n\n```js\na;\n```\n\n| a |\n| - |\n| 1 |'
+  );
+  assert.match(html, /<pre tabindex="0"><code>/);
+  assert.match(html, /<div tabindex="0"><table>.*<\/table>\s*<\/div>/s);
+});

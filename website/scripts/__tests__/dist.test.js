@@ -33,6 +33,15 @@ const allJsIn = (folder) =>
     .filter((file) => file.endsWith('.js'))
     .map((file) => read(join(folder, file)));
 
+/**
+ * The pages under a folder of dist, as paths from dist with `/`.
+ * @param {string} folder
+ */
+const htmlFilesUnder = (folder) =>
+  readdirSync(join(DIST, folder), { recursive: true })
+    .map((file) => join(folder, String(file)).replaceAll('\\', '/'))
+    .filter((file) => file.endsWith('.html'));
+
 /** @param {string[]} sources */
 const gzipSize = (sources) =>
   sources.reduce((sum, source) => sum + gzipSync(source).length, 0);
@@ -64,5 +73,63 @@ test('no framework reaches the browser, and the scripts stay under 10 KB gzip', 
   assert.ok(gzipSize(scripts) <= 10 * 1024);
   for (const js of allJsIn('assets')) {
     assert.doesNotMatch(js, /__SECRET_INTERNALS_DO_NOT_USE/);
+  }
+});
+
+test('every document has its page', () => {
+  for (const path of [
+    'docs',
+    'docs/basics',
+    'docs/bundlers-integration',
+    'docs/migration-guide',
+    'docs/feature-flags',
+  ])
+    assert.equal(
+      (read(`${path}/index.html`).match(/<h1/g) ?? []).length,
+      1,
+      path
+    );
+  assert.equal(htmlFilesUnder('docs').length, 16);
+});
+
+test('a documentation page has its menu, its contents and its edit link', () => {
+  const html = read('docs/basics/index.html');
+  assert.match(html, /aria-current="page"[^>]*>Basics</);
+  assert.match(
+    html,
+    /href="https:\/\/github\.com\/callstack\/linaria\/edit\/master\/docs\/BASICS\.md"/
+  );
+  assert.match(html, /On this page/);
+});
+
+test('titles and descriptions are present and titles differ', () => {
+  const pages = htmlFilesUnder('.').filter((file) => file !== '404.html');
+  const titles = pages.map(
+    (file) => read(file).match(/<title>(.*?)<\/title>/)[1]
+  );
+  assert.equal(new Set(titles).size, titles.length);
+  for (const file of pages)
+    assert.match(read(file), /<meta name="description" content="[^"]+">/);
+});
+
+test('without JavaScript the menu opens as a part of the page', () => {
+  const html = read('docs/basics/index.html');
+  const link = /<a\b[^>]*data-drawer-open[^>]*>/.exec(html)?.[0] ?? '';
+  const drawer = /<dialog\b[^>]*data-drawer=[^>]*>/.exec(html)?.[0] ?? '';
+  assert.match(link, /href="#docs-menu"/);
+  assert.match(drawer, /id="docs-menu"/);
+  assert.match(drawer, / open=""/);
+});
+
+test('without JavaScript the controls that need it are hidden', () => {
+  const html = read('docs/basics/index.html');
+  assert.match(
+    html,
+    /<noscript><style>\[data-needs-js\]\{display:none!important\}<\/style><\/noscript>/
+  );
+  const buttons = html.match(/<button\b[^>]*>/g) ?? [];
+  assert.ok(buttons.some((button) => button.includes('data-copy')));
+  for (const button of buttons) {
+    assert.match(button, /data-needs-js/);
   }
 });

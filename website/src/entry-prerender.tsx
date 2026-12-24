@@ -4,6 +4,7 @@ import ReactDOMServer from 'react-dom/server';
 
 import { Footer } from './components/Footer';
 import { Header } from './components/Header';
+import { DocPage, MENU_ID } from './docs/DocPage';
 import { pageTitle, wrap } from './theme/base.styles';
 import type { View } from './types';
 
@@ -19,10 +20,23 @@ const renderView = (view: View) => {
   switch (view.kind) {
     case 'landing':
       return page(view.version, <h1 className={pageTitle}>Linaria</h1>);
+    case 'doc':
+      return (
+        <>
+          <Header version={view.version} current="docs" menuId={MENU_ID} />
+          <main className={wrap}>
+            <DocPage
+              doc={view.doc}
+              groups={view.groups}
+              editUrl={view.editUrl}
+            />
+          </main>
+          <Footer />
+        </>
+      );
     case 'not-found':
-      return page(view.version, <h1 className={pageTitle}>Page not found</h1>);
     default:
-      throw new Error(`There is no component for the view "${view.kind}"`);
+      return page(view.version, <h1 className={pageTitle}>Page not found</h1>);
   }
 };
 
