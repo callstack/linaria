@@ -261,4 +261,17 @@ styled.a`
       () => 'red'
     };
   `;
+
+  const ArrayStyle: React.FC<{
+    className?: string;
+    style?: React.CSSProperties | React.CSSProperties[];
+  }> = () => null;
+
+  styled(ArrayStyle)`
+    // CSS variables cannot be added to an array
+    color: ${
+      // @ts-expect-error
+      () => 'red'
+    };
+  `;
 })();

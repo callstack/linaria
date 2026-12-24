@@ -22,9 +22,12 @@ type Component<TProps> =
 
 type Has<T, TObj> = [T] extends [TObj] ? T : T & TObj;
 
-// Only the keys of `style` matter for adding CSS variables to it. Its values can be
-// wider than in CSSProperties, e.g. Framer Motion also accepts motion values there.
-type StyleObject = { [K in keyof React.CSSProperties]?: unknown };
+// `styled` copies the keys of `style` next to the CSS variables and never reads its values.
+// They can be wider than in CSSProperties, e.g. Framer Motion also accepts motion values there.
+// `length` keeps out a `style` that is not a plain object: a string, a function or an array.
+type StyleObject = { [K in keyof React.CSSProperties]?: unknown } & {
+  length?: never;
+};
 
 type CSSVariableValue = string | number | null | void;
 
