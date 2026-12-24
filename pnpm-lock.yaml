@@ -137,6 +137,24 @@ importers:
         specifier: ^8.72.0
         version: 8.74.0(eslint@10.16.0(jiti@2.6.1))(typescript@5.9.3)
 
+  examples/app:
+    dependencies:
+      '@linaria/atomic':
+        specifier: workspace:^
+        version: link:../../packages/atomic
+      '@linaria/core':
+        specifier: workspace:^
+        version: link:../../packages/core
+      '@linaria/react':
+        specifier: workspace:^
+        version: link:../../packages/react
+      react:
+        specifier: ^16.14.0
+        version: 16.14.0
+      react-dom:
+        specifier: ^16.14.0
+        version: 16.14.0(react@16.14.0)
+
   examples/astro-solid:
     devDependencies:
       '@astrojs/solid-js':
@@ -166,9 +184,9 @@ importers:
 
   examples/esbuild:
     dependencies:
-      linaria-website:
+      linaria-example-app:
         specifier: workspace:^
-        version: link:../../website
+        version: link:../app
     devDependencies:
       '@wyw-in-js/esbuild':
         specifier: 2.8.0
@@ -179,9 +197,9 @@ importers:
 
   examples/rollup:
     dependencies:
-      linaria-website:
+      linaria-example-app:
         specifier: workspace:^
-        version: link:../../website
+        version: link:../app
     devDependencies:
       '@babel/core':
         specifier: ^7.29.6
@@ -213,9 +231,9 @@ importers:
 
   examples/vite:
     dependencies:
-      linaria-website:
+      linaria-example-app:
         specifier: workspace:^
-        version: link:../../website
+        version: link:../app
     devDependencies:
       '@rollup/plugin-node-resolve':
         specifier: ^15.2.1
@@ -268,9 +286,9 @@ importers:
 
   examples/webpack5:
     dependencies:
-      linaria-website:
+      linaria-example-app:
         specifier: workspace:^
-        version: link:../../website
+        version: link:../app
     devDependencies:
       '@babel/core':
         specifier: ^7.29.6

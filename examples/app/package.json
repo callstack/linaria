@@ -1,0 +1,19 @@
+{
+  "private": true,
+  "name": "linaria-example-app",
+  "version": "0.0.0",
+  "license": "MIT",
+  "description": "The app that the bundler examples build",
+  "exports": {
+    ".": "./src/index.jsx",
+    "./*": "./src/*.jsx"
+  },
+  "main": "./src/index.jsx",
+  "dependencies": {
+    "@linaria/atomic": "workspace:^",
+    "@linaria/core": "workspace:^",
+    "@linaria/react": "workspace:^",
+    "react": "^16.14.0",
+    "react-dom": "^16.14.0"
+  }
+}

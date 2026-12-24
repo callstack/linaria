@@ -1,1 +1,1 @@
-import 'linaria-website';
+import 'linaria-example-app';

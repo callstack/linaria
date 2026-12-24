@@ -5,7 +5,7 @@
   "license": "MIT",
   "main": "index.js",
   "dependencies": {
-    "linaria-website": "workspace:^"
+    "linaria-example-app": "workspace:^"
   },
   "devDependencies": {
     "@babel/core": "^7.29.6",
