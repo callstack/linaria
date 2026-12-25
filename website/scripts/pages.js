@@ -4,7 +4,6 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { DOC_GROUPS } from './docs-manifest.js';
-import { loadDocs } from './docs.js';
 import { escapeHtml } from './escape-html.js';
 import { compileSamples } from './samples.js';
 import { REPO_ROOT, REPO_URL, SITE_ORIGIN } from './site.js';
@@ -48,10 +47,12 @@ const docPage = (doc, docs, version) => ({
   },
 });
 
-/** @returns {Promise<Page[]>} */
-export const loadPages = async () => {
+/**
+ * @param {Doc[]} docs
+ * @returns {Promise<Page[]>}
+ */
+export const loadPages = async (docs) => {
   const version = await readVersion();
-  const docs = await loadDocs();
   return [
     {
       path: '/',
@@ -78,6 +79,11 @@ export const loadPages = async () => {
  * @param {(view: View) => string} render
  */
 export const renderPage = (page, template, render) => {
+  for (const mark of ['<!--head-->', '<!--body-->']) {
+    if (!template.includes(mark)) {
+      throw new Error(`The template of the pages has no ${mark}`);
+    }
+  }
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   const url = escapeHtml(SITE_ORIGIN + page.path);

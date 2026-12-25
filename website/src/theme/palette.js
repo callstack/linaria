@@ -24,6 +24,9 @@
  * @property {string} travelText
  */
 
+/** The ornament of the landing page is the accent at this opacity. */
+export const ORNAMENT_OPACITY = 0.07;
+
 /** @type {Palette} */
 export const light = {
   paper: '#faf5ec',

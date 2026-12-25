@@ -26,19 +26,21 @@ const pages = (): Plugin => ({
       }
 
       const respond = async () => {
+        const { loadDocs } = await import('./scripts/docs.js');
+        const docs = await loadDocs();
         if (isIndex) {
-          const { loadDocs } = await import('./scripts/docs.js');
           const { buildSearchIndex } = await import(
             './scripts/search-index.js'
           );
-          const json = JSON.stringify(buildSearchIndex(await loadDocs()));
+          const json = JSON.stringify(buildSearchIndex(docs));
           res.setHeader('Content-Type', 'application/json');
           res.end(req.method === 'HEAD' ? undefined : json);
           return;
         }
 
         const { loadPages, renderPage } = await import('./scripts/pages.js');
-        const page = (await loadPages()).find(({ path }) => path === pathname);
+        const pageList = await loadPages(docs);
+        const page = pageList.find(({ path }) => path === pathname);
         if (page === undefined) {
           next();
           return;

@@ -43,6 +43,8 @@ export const pane = css`
     position: absolute;
   }
 
+  /* Its ground is the sheet of the pane: theme.test.js checks the contrast of
+     code on it */
   pre {
     font-size: 13px;
     line-height: 1.7;

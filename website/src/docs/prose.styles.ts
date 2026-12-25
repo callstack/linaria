@@ -85,6 +85,7 @@ export const prose = css`
     padding: 0;
   }
 
+  /* theme.test.js checks the contrast of code on the sheet */
   pre {
     background: var(--sheet);
     border: 1px solid var(--line);

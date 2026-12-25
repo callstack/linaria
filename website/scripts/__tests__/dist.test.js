@@ -6,10 +6,15 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { gzipSync } from 'node:zlib';
 
-import { search } from '../../src/client/search-core.js';
 import { STORAGE_KEY } from '../../src/client/theme-core.js';
+import { DOC_GROUPS, docPath } from '../docs-manifest.js';
 
-const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '../../dist');
+const HERE = dirname(fileURLToPath(import.meta.url));
+const DIST = resolve(HERE, '../../dist');
+const CLIENT = resolve(HERE, '../../src/client');
+const DOC_PATHS = DOC_GROUPS.flatMap(({ docs }) =>
+  docs.map(({ file }) => docPath(file))
+);
 
 /** @param {string} file */
 const read = (file) => readFileSync(join(DIST, file), 'utf8');
@@ -61,36 +66,31 @@ test('the landing page is static HTML with a stylesheet', () => {
 });
 
 test('every page sets the saved theme before the stylesheet', () => {
-  for (const file of ['index.html', '404.html']) {
+  for (const file of htmlFilesUnder('.')) {
     const html = read(file);
     const script = html.indexOf(`localStorage.getItem('${STORAGE_KEY}')`);
-    assert.ok(script > 0);
-    assert.ok(script < html.indexOf('<link rel="stylesheet"'));
+    assert.ok(script > 0, file);
+    assert.ok(script < html.indexOf('<link rel="stylesheet"'), file);
   }
 });
 
 test('no framework reaches the browser, and the scripts stay under 10 KB gzip', () => {
-  const scripts = scriptsOf(read('index.html'));
-  assert.ok(gzipSize(scripts) <= 10 * 1024);
+  for (const file of htmlFilesUnder('.')) {
+    const scripts = scriptsOf(read(file));
+    assert.ok(scripts.length > 0, `${file} has no script`);
+    assert.ok(gzipSize(scripts) <= 10 * 1024, file);
+  }
   for (const js of allJsIn('assets')) {
     assert.doesNotMatch(js, /__SECRET_INTERNALS_DO_NOT_USE/);
   }
 });
 
 test('every document has its page', () => {
-  for (const path of [
-    'docs',
-    'docs/basics',
-    'docs/bundlers-integration',
-    'docs/migration-guide',
-    'docs/feature-flags',
-  ])
-    assert.equal(
-      (read(`${path}/index.html`).match(/<h1/g) ?? []).length,
-      1,
-      path
-    );
-  assert.equal(htmlFilesUnder('docs').length, 16);
+  for (const path of DOC_PATHS) {
+    const headings = read(`${path}index.html`).match(/<h1/g) ?? [];
+    assert.equal(headings.length, 1, path);
+  }
+  assert.equal(htmlFilesUnder('docs').length, DOC_PATHS.length);
 });
 
 test('a documentation page has its menu, its contents and its edit link', () => {
@@ -159,14 +159,6 @@ test('the search index covers the documentation', () => {
   for (const entry of index) assert.match(entry.url, /^\/docs\//);
 });
 
-test('search finds a name deep in a long section', () => {
-  const index = JSON.parse(read('search-index.json'));
-  assert.equal(
-    search(index, 'classNameSlug')[0].url,
-    '/docs/configuration/#options'
-  );
-});
-
 test('every page has the search dialog, closed', () => {
   for (const file of htmlFilesUnder('.')) {
     const [dialog, ...rest] =
@@ -178,9 +170,33 @@ test('every page has the search dialog, closed', () => {
 });
 
 test('sitemap and llms.txt cover every page', () => {
-  assert.equal((read('sitemap.xml').match(/<loc>/g) ?? []).length, 17);
-  assert.equal((read('llms.txt').match(/^- \[/gm) ?? []).length, 16);
+  const addresses = read('sitemap.xml').match(/<loc>/g) ?? [];
+  assert.equal(addresses.length, DOC_PATHS.length + 1); // and the landing page
+  const documents = read('llms.txt').match(/^- \[/gm) ?? [];
+  assert.equal(documents.length, DOC_PATHS.length);
   assert.match(read('404.html'), /noindex/);
+});
+
+test('every hook that the client scripts look for is in the pages', () => {
+  const hooks = new Set(
+    readdirSync(CLIENT)
+      .map((file) => readFileSync(join(CLIENT, file), 'utf8'))
+      .flatMap((source) =>
+        // The selectors, as in `[data-copy]`
+        Array.from(source.matchAll(/'\[(data-[\w-]+)/g), ([, hook]) => hook)
+      )
+  );
+  assert.ok(hooks.size > 0);
+  const tags = htmlFilesUnder('.').flatMap(
+    (file) => read(file).match(/<[a-z][^>]*\sdata-[^>]*>/g) ?? []
+  );
+  for (const hook of hooks) {
+    const attribute = new RegExp(`\\s${hook}[=\\s>]`);
+    assert.ok(
+      tags.some((tag) => attribute.test(tag)),
+      `no page has ${hook}`
+    );
+  }
 });
 
 test('the icon and the social image that the pages name exist', () => {

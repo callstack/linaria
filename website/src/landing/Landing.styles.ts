@@ -1,5 +1,7 @@
 import { css } from '@linaria/core';
 
+import { ORNAMENT_OPACITY } from '../theme/palette.js';
+
 /**
  * Cuts the ornament at the edge of the window. Not with `hidden`: the browser
  * would still scroll the band sideways to bring a clicked or focused tab in view.
@@ -15,7 +17,7 @@ export const band = css`
  */
 export const ornament = css`
   color: var(--accent);
-  opacity: 0.07;
+  opacity: ${ORNAMENT_OPACITY};
   pointer-events: none;
   position: absolute;
   right: -150px;

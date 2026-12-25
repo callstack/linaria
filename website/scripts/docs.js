@@ -77,13 +77,15 @@ export const loadDocs = async (docsDir = DOCS_DIR) => {
 
   for (const file of files) {
     if (!listed.has(file)) {
-      problems.push(`${file}: it is not in docs-manifest.js`);
+      problems.push(`${file}: it is not in website/scripts/docs-manifest.js`);
     }
   }
 
   const docs = entries.flatMap(({ file, group, label, description }) => {
     if (!files.has(file)) {
-      problems.push(`${file}: it is in docs-manifest.js but not in docs/`);
+      problems.push(
+        `${file}: it is in website/scripts/docs-manifest.js but not in docs/`
+      );
       return [];
     }
     const source = readFileSync(join(docsDir, file), 'utf8');
@@ -97,6 +99,9 @@ export const loadDocs = async (docsDir = DOCS_DIR) => {
         return link.href;
       },
     });
+    if (rendered.title === '') {
+      problems.push(`${file}: it has no title: begin it with a heading`);
+    }
     return {
       ...rendered,
       file,

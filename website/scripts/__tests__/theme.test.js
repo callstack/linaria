@@ -6,7 +6,7 @@ import {
   saveTheme,
   switchLabel,
 } from '../../src/client/theme-core.js';
-import { dark, light } from '../../src/theme/palette.js';
+import { ORNAMENT_OPACITY, dark, light } from '../../src/theme/palette.js';
 
 /**
  * The relative luminance of a `#rrggbb` colour, by WCAG 2.
@@ -95,11 +95,14 @@ test('the text of the landing page keeps a contrast of 4.5', () => {
     assert.ok(contrast(theme.paper, theme.ink) >= 4.5, 'paper on ink');
     assert.ok(contrast(theme.paper, theme.soft) >= 4.5, 'paper on soft');
 
-    // The labels between the panes lie on the ornament: the accent at 7 %
+    // The labels between the panes lie on the ornament: a pale accent
     const [r, g, b] = [1, 3, 5].map((start) =>
       parseInt(theme.accent.slice(start, start + 2), 16)
     );
-    const ornament = composite(`rgba(${r}, ${g}, ${b}, 0.07)`, theme.paper);
+    const ornament = composite(
+      `rgba(${r}, ${g}, ${b}, ${ORNAMENT_OPACITY})`,
+      theme.paper
+    );
     assert.ok(contrast(theme.soft, ornament) >= 4.5, 'soft on the ornament');
   }
 });

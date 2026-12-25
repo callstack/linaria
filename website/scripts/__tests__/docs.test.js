@@ -4,16 +4,19 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
+import { DOC_GROUPS } from '../docs-manifest.js';
 import { loadDocs } from '../docs.js';
+
+const COUNT = DOC_GROUPS.flatMap(({ docs }) => docs).length;
 
 test('every document is a page, and every link in them resolves', async () => {
   const docs = await loadDocs();
-  assert.equal(docs.length, 16);
+  assert.equal(docs.length, COUNT);
   assert.equal(docs[0].path, '/docs/');
   assert.equal(docs[0].prev, null);
   assert.deepEqual(docs[1].prev, { path: '/docs/', label: docs[0].label });
   assert.equal(docs.at(-1).next, null);
-  assert.equal(new Set(docs.map((d) => d.path)).size, 16);
+  assert.equal(new Set(docs.map((d) => d.path)).size, COUNT);
 });
 
 test('every document has a description of 160 characters at most', async () => {
@@ -36,8 +39,8 @@ test('a renamed document is listed with the links to its anchors', async (t) => 
     assert.notEqual(error.code, 'ENOENT', error.message);
     const lines = error.message.split('\n');
     for (const start of [
-      'FLAGS.md: it is not in docs-manifest.js',
-      'FEATURE_FLAGS.md: it is in docs-manifest.js but not in docs/',
+      'FLAGS.md: it is not in website/scripts/docs-manifest.js',
+      'FEATURE_FLAGS.md: it is in website/scripts/docs-manifest.js but not in docs/',
       'CONFIGURATION.md: ./FEATURE_FLAGS.md#feature-flags: ',
     ]) {
       assert.ok(
@@ -45,6 +48,19 @@ test('a renamed document is listed with the links to its anchors', async (t) => 
         `"${start}" is not in:\n${error.message}`
       );
     }
+    return true;
+  });
+});
+
+test('a document without a heading is a problem', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'linaria-docs-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(join(dir, 'BASICS.md'), 'Text without a heading.\n');
+  await writeFile(join(dir, 'THEMING.md'), '# Theming\n');
+
+  await assert.rejects(loadDocs(dir), ({ message }) => {
+    assert.match(message, /^BASICS\.md: it has no title/m);
+    assert.doesNotMatch(message, /^THEMING\.md/m);
     return true;
   });
 });

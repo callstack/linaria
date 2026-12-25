@@ -17,8 +17,8 @@ const { render } = await import(
   pathToFileURL(join(SSR_DIR, 'entry-prerender.js')).href
 );
 const template = await readFile(join(DIST_DIR, 'index.html'), 'utf8');
-const pages = await loadPages();
 const docs = await loadDocs();
+const pages = await loadPages(docs);
 
 await Promise.all(
   pages.map(async (page) => {
