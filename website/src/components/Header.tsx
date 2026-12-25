@@ -1,6 +1,6 @@
 import { cx } from '@linaria/core';
 
-import { REPO_URL } from '../../scripts/site.js';
+import { REPO_URL } from '../site-info.js';
 import { wrap } from '../theme/base.styles';
 
 import {

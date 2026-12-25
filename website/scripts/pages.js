@@ -3,10 +3,17 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
+import {
+  LANDING_DESCRIPTION,
+  LANDING_TITLE,
+  REPO_URL,
+  SITE_ORIGIN,
+} from '../src/site-info.js';
+
 import { DOC_GROUPS } from './docs-manifest.js';
 import { escapeHtml } from './escape-html.js';
 import { compileSamples } from './samples.js';
-import { REPO_ROOT, REPO_URL, SITE_ORIGIN } from './site.js';
+import { REPO_ROOT } from './site.js';
 
 /** @typedef {import('../src/types').Doc} Doc */
 /** @typedef {import('../src/types').Page} Page */
@@ -57,9 +64,8 @@ export const loadPages = async (docs) => {
     {
       path: '/',
       file: 'index.html',
-      title: 'Linaria — zero-runtime CSS in JS',
-      description:
-        'Linaria extracts the styles you write next to your components into CSS files at build time. Values that change at runtime become CSS variables, so the browser never computes a style in JavaScript.',
+      title: LANDING_TITLE,
+      description: LANDING_DESCRIPTION,
       view: { kind: 'landing', version, samples: await compileSamples() },
     },
     ...docs.map((doc) => docPage(doc, docs, version)),

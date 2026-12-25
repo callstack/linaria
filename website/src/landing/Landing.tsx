@@ -1,4 +1,5 @@
 import { Mark } from '../components/Logo';
+import { LANDING_DESCRIPTION } from '../site-info.js';
 import { wrap } from '../theme/base.styles';
 import type { Sample } from '../types';
 
@@ -33,16 +34,13 @@ export const Landing = ({ samples }: { samples: Sample[] }) => (
         <div className={hero}>
           <div>
             <p className={eyebrow}>Zero-runtime CSS in JS</p>
+            {/* social/og.html, the source of the social card, repeats it */}
             <h1 className={headline}>
               Write CSS in JS.
               <br />
               <em>Ship plain CSS.</em>
             </h1>
-            <p className={lead}>
-              Linaria extracts the styles you write next to your components into
-              CSS files at build time. Values that change at runtime become CSS
-              variables, so the browser never computes a style in JavaScript.
-            </p>
+            <p className={lead}>{LANDING_DESCRIPTION}</p>
             <div className={actions}>
               <a className={primary} href="/docs/">
                 Get started

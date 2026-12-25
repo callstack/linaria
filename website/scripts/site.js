@@ -1,8 +1,7 @@
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-export const SITE_ORIGIN = 'https://linaria.dev';
-export const REPO_URL = 'https://github.com/callstack/linaria';
+export { REPO_URL, SITE_ORIGIN } from '../src/site-info.js';
 
 export const WEBSITE_DIR = resolve(
   dirname(fileURLToPath(import.meta.url)),
