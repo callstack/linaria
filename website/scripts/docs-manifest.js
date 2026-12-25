@@ -14,7 +14,12 @@ export const DOC_GROUPS = [
         description:
           'Linaria can be used with any framework, with additional helpers for React.',
       },
-      { file: 'BUNDLERS_INTEGRATION.md', label: 'Bundlers integration' },
+      {
+        file: 'BUNDLERS_INTEGRATION.md',
+        label: 'Bundlers integration',
+        description:
+          'How to set up Linaria with webpack, esbuild, Rollup, Vite and Svelte.',
+      },
       { file: 'BENEFITS.md', label: 'Why Linaria' },
     ],
   },
