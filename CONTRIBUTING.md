@@ -38,6 +38,8 @@ If you are making changes to the website, test the website folder and run the se
 pnpm website start
 ```
 
+The documentation pages of the website are built from the Markdown files under `docs/`. A new file there also needs an entry in `website/scripts/docs-manifest.js`, which sets its place in the menu. The build checks the links of the documents and fails on one that leads nowhere; it runs as part of `pnpm install`, so a broken link shows up there.
+
 ### Commit message convention
 
 We follow the [conventional commits specification](https://www.conventionalcommits.org/en) for our commit messages:
