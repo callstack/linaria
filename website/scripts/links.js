@@ -19,7 +19,10 @@ const PAGES = new Map(
 );
 
 // Where GitHub serves the files of the repository as they are
-const RAW_URL = 'https://raw.githubusercontent.com/callstack/linaria/master';
+const RAW_URL = `${REPO_URL.replace(
+  'https://github.com/',
+  'https://raw.githubusercontent.com/'
+)}/master`;
 
 /** Lines of a file on GitHub, as in `#L10` and `#L10-L12`. */
 const LINES = /^L\d+(-L\d+)?$/;
