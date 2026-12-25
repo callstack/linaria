@@ -6,5 +6,6 @@ import './drawer';
 import './search';
 import './tabs';
 import './theme';
+import './toc';
 
 import.meta.glob('../**/*.styles.ts', { eager: true });

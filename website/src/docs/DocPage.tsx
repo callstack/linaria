@@ -102,7 +102,7 @@ export const DocPage = ({ doc, groups, editUrl }: Props) => {
 
         <div className={aside}>
           {contents.length > 0 && (
-            <nav className={toc} aria-label="On this page">
+            <nav className={toc} aria-label="On this page" data-toc="">
               <p className={label}>On this page</p>
               <ul>
                 {contents.map(({ depth, id, text }) => (

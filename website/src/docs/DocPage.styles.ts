@@ -203,6 +203,11 @@ export const toc = css`
     list-style: none;
   }
 
+  /* The section being read, marked by client/toc.ts */
+  a[aria-current] {
+    color: var(--ink);
+  }
+
   @media (max-width: 940px) {
     display: none;
   }
