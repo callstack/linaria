@@ -2,7 +2,7 @@
 
 ## Basic syntax
 
-Linaria uses the [tagged template literal syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#Tagged_templates) for defining styles. This is a new syntax introduced in the recent versions of JavaScript.
+Linaria uses the [tagged template literal syntax](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Template_literals#Tagged_templates) for defining styles. This syntax has been part of JavaScript since ES2015.
 
 A template literal is a string wrapped between backticks (`` ` ``) instead of quotes. You can use multi-line strings and string interpolation with them.
 
@@ -19,7 +19,7 @@ A tagged template literal is a tag attached to a template literal:
 const message = someTag`This is a tagged template literal`;
 ```
 
-Tags are normal JavaScript function that receive the template literal and its interpolations, and can perform operations before returning a value.
+Tags are normal JavaScript functions that receive the template literal and its interpolations, and can perform operations before returning a value.
 
 Linaria exposes 2 tags for styling, `css` and `styled`. They both support the same set of features, except prop based styles, which is only supported by the `styled` tag.
 
@@ -84,7 +84,7 @@ function Heading() {
 }
 ```
 
-This reduces quite a bit of boilerplate code you had to write when you manually created the class name and applied it to a tag. This code is equivalent to the following CSS and JavaScript.
+This reduces quite a bit of boilerplate code you had to write when you manually created the class name and applied it to a tag. This code is roughly equivalent to the following CSS and JavaScript (the real component also merges a `className` you pass and leaves out props that are not valid HTML attributes).
 
 CSS:
 
@@ -284,7 +284,7 @@ const Title = styled.h1`
 `;
 ```
 
-This is equivalent to the following CSS:
+This is equivalent to the following code:
 
 ```js
 const Title = styled.h1`
@@ -298,7 +298,7 @@ const Title = styled.h1`
   opacity: 1;
   min-height: 360px;
 
-  @media (min-width: 200px): {
+  @media (min-width: 200px) {
     min-height: 480px;
   }
 `;
@@ -371,14 +371,12 @@ Here, when you use `LargeButton`, it'll have all the same styles as `Button` exc
 
 ## Styling custom components
 
-You can use the `styled(..)` tag to style any component as long as they accept a `className` and a `style` prop:
+You can use the `styled(..)` tag to style any component as long as it accepts a `className` prop, and a `style` prop if you use prop based styles:
 
 ```js
 function CoolComponent({ className, style, ...rest }) {
   return (
-    <div className={className} style={style}>
-      {...}
-    </div>
+    <div className={className} style={style} {...rest} />
   );
 }
 
@@ -409,6 +407,9 @@ const StyledCustomCard = styled(CustomCard)`
 If you want to use linaria classname, which is generated for component, you can get it as last item from `className` prop:
 
 ```js
+import { cx } from '@linaria/core';
+import { styled } from '@linaria/react';
+
 function CoolComponent({ className, style, variant, ...rest }) {
   const allClasses = className.split(' ');
   const linariaClassName = allClasses[allClasses.length - 1];
@@ -419,9 +420,7 @@ function CoolComponent({ className, style, variant, ...rest }) {
   );
 
   return (
-    <div className={classes} style={style}>
-      {...}
-    </div>
+    <div className={classes} style={style} {...rest} />
   );
 }
 

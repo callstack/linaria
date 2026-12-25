@@ -1,12 +1,12 @@
 # API
 
-Linaria exposes a core `css` method alongside with small, but just enough amount of helpers. Inside `@linaria/core` module you can find following methods:
+Linaria exposes a core `css` tag alongside a small set of helpers. `css` and `cx` are exported from `@linaria/core`, `styled` from `@linaria/react`, the atomic `css` from `@linaria/atomic` and `collect` from `@linaria/server`.
 
 ## Client APIs
 
 ### `css`
 
-String tag for tagged template literals consisting CSS code. The tagged template literal is evaluated to a unique class name by the Babel plugin:
+String tag for tagged template literals consisting of CSS code. The tagged template literal is evaluated to a unique class name at build time by [WyW-in-JS](https://wyw-in-js.dev):
 
 ```js
 import { css } from '@linaria/core';
@@ -16,7 +16,7 @@ const flower = css`
   color: violet;
 `;
 
-// flower === flower__9o5awv –> with babel plugin
+// After the build: flower === 'f1gi5d93', or 'flower_f1gi5d93' with the `displayName` option
 ```
 
 All rules inside the template literal are scoped to the class name, including media queries and animations. For example, we can declare CSS animation like so:
@@ -28,11 +28,12 @@ const box = css`
   animation: rotate 1s linear infinite;
 
   @keyframes rotate {
-     {
-      from: 0deg;
+    from {
+      transform: rotate(0deg);
     }
-     {
-      to: 360deg;
+
+    to {
+      transform: rotate(360deg);
     }
   }
 `;
@@ -40,7 +41,7 @@ const box = css`
 
 ### `cx(...classNames: Array<string | false | void | null | 0>) => string`
 
-Takes a list of class names and returns a concatenated string with the class names. Falsy values are ignored.
+Takes a list of class names and returns a concatenated string with the class names. Falsy values are ignored. If several [atomic](./ATOMIC_CSS.md) class names set the same property under the same at-rules and selectors, only the last one is kept.
 
 ```js
 import { css, cx } from '@linaria/core';
@@ -90,7 +91,7 @@ const Container = styled.div`
 
 All rules inside the template literal are scoped to the component, similar to the `css` tag.
 
-Dynamic function interpolations are replaced with CSS custom properties. A dynamic function interpolation will receive the `props` of the component as it's arguments and the returned result will be used as the value for the variable. When using this, a tiny helper is imported so that we don't duplicate the code for creating the component in all files.
+Dynamic function interpolations are replaced with CSS custom properties. A dynamic function interpolation will receive the `props` of the component as its argument and the returned result will be used as the value for the variable. Files that use `styled` import a tiny runtime helper, so that we don't duplicate the code for creating the component in all files.
 
 You can also interpolate a component to refer to it:
 
@@ -123,7 +124,7 @@ const Button = styled.button`
 </Button>;
 ```
 
-If you wrap another component with `styled`, the `as` prop replaces that component. Use `forwardedAs` to pass an `as` prop on to the wrapped component instead:
+If you wrap a custom component with `styled`, the `as` prop replaces that component. (A wrapped styled component is kept, with its styles, and gets the `as` prop itself.) Use `forwardedAs` to pass an `as` prop on to the wrapped component instead:
 
 ```tsx
 type LinkProps = {
@@ -163,9 +164,9 @@ In addition to `css` from `@linaria/core`, the `@linaria/atomic` package exports
 
 ## Server APIs (`@linaria/server`)
 
-### `collect(html: string, css: string) => string`
+### `collect(html: string, css: string, classnameModifiers?: { ignoredClasses?: string[]; blockedClasses?: string[] }) => { critical: string; other: string }`
 
-Takes HTML and CSS strings and returns the critical CSS used in the page by analyzing the class names. It can be used to determine critical CSS for server side rendering.
+Takes HTML and CSS strings and splits the CSS into the critical part, used in the page, and the rest, by analyzing the class names. It can be used to determine critical CSS for server side rendering.
 
 ```js
 import { collect } from '@linaria/server';
@@ -177,6 +178,8 @@ const { critical, other } = collect(html, css);
 // critical – returns critical CSS for given html
 // other – returns the rest of styles
 ```
+
+The optional third argument takes two lists of class names: a class in `ignoredClasses` does not make a rule critical when it is found in the HTML, and a rule whose selector starts with a class and contains a class from `blockedClasses` is never critical.
 
 This will only detect critical CSS based on class names, so if you have any other type of selectors, they'll get added to the critical CSS.
 

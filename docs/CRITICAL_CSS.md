@@ -44,7 +44,7 @@ app.get('/', (req, res) => {
         <div id="root">
           ${html}
         </div>
-        <link rel="css" href="/styles/${slug}" />
+        <link rel="stylesheet" href="/styles/${slug}" />
       </body>
     </html>
   `);
