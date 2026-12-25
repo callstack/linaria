@@ -2,10 +2,35 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import wyw from '@wyw-in-js/vite';
-import { defineConfig, type Plugin } from 'vite';
+import {
+  defineConfig,
+  normalizePath,
+  type Plugin,
+  type ViteDevServer,
+} from 'vite';
 
-import { WEBSITE_DIR } from './scripts/site.js';
+import { DOCS_DIR, WEBSITE_DIR } from './scripts/site.js';
 import type { render } from './src/entry-prerender.tsx';
+
+// Vite reloads a page when a file that the browser loads changes. The pages are
+// made of files the browser never sees: the documents, the components and the
+// samples of the demo. An edit of one of them reloads the page too.
+const reloadOnEdit = ({ environments, watcher, ws }: ViteDevServer) => {
+  const folders = [DOCS_DIR, join(WEBSITE_DIR, 'src')].map(
+    (folder) => `${normalizePath(folder)}/`
+  );
+  watcher.add(DOCS_DIR);
+  watcher.on('all', (_event, path) => {
+    const file = normalizePath(path);
+    const { moduleGraph } = environments.client;
+    if (
+      folders.some((folder) => file.startsWith(folder)) &&
+      !moduleGraph.getModulesByFile(file)?.size
+    ) {
+      ws.send({ type: 'full-reload' });
+    }
+  });
+};
 
 // The build writes every page and the search index into dist/ with
 // scripts/build-pages.js. The dev server makes the same on request.
@@ -13,6 +38,7 @@ const pages = (): Plugin => ({
   name: 'linaria-site-pages',
   apply: 'serve',
   configureServer(server) {
+    reloadOnEdit(server);
     server.middlewares.use((req, res, next) => {
       const { pathname } = new URL(req.url ?? '/', 'http://localhost');
       const isIndex = pathname === '/search-index.json';
