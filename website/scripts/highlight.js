@@ -55,6 +55,9 @@ export const highlight = (code, lang, marks) => {
     lang,
     theme: theme.name ?? '',
     decorations: marks ? findMarks(code, marks) : [],
+    // Shiki gives up on a line after 500 ms and leaves the rest of it as one
+    // token. A slow machine must build the same pages as a fast one.
+    tokenizeTimeLimit: 0,
   });
   // Decorations need the lines that only the full `<pre><code>` has
   return html.slice(
