@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Migration Guide · Linaria</title>
+    <meta name="description" content="Linaria 8 updates the WyW toolchain (@wyw-in-js/*) to 2.x stable releases. This is a major release because WyW 2 changes the build-time evaluation pipeline…">
+    <link rel="canonical" href="https://linaria.dev/docs/migration-guide/">
+    <meta property="og:title" content="Migration Guide · Linaria">
+    <meta property="og:description" content="Linaria 8 updates the WyW toolchain (@wyw-in-js/*) to 2.x stable releases. This is a major release because WyW 2 changes the build-time evaluation pipeline…">
+    <meta property="og:url" content="https://linaria.dev/docs/migration-guide/">
+    <meta property="og:image" content="https://linaria.dev/og.png">
+    <meta name="twitter:card" content="summary_large_image">
+    <!-- social/icons.html makes the two that are not SVG -->
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- The visitor's choice of theme, set before the first paint -->
+    <script>try{var t=localStorage.getItem('linaria-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+    <!-- The controls that do nothing without JavaScript -->
+    <noscript><style>[data-needs-js]{display:none!important}</style></noscript>
+    <link rel="preload" href="/fonts/instrument-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/newsreader-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <script type="module" crossorigin src="/assets/index-DAYq-jaz.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-DJhoV4xo.css">
+  </head>
+  <body>
+    <a class="s1abjxaq" href="#page-content">Skip to content</a><header class="w1ie9d3p"><div class="tjwh296"><a class="b1v4q58c" href="/" aria-label="Linaria"><svg aria-hidden="true" fill="currentColor" viewBox="0 0 263.42 67.35" xmlns="http://www.w3.org/2000/svg"><path d="M103,49a6,6,0,0,0,2.91-1l.81,4a9.09,9.09,0,0,1-5,1.62,6,6,0,0,1-4.63-2,7.94,7.94,0,0,1-1.78-5.52V13.42h5V45.53Q100.3,49,103,49Z"></path><path d="M117.08,14.44a3.19,3.19,0,0,1,.89,2.32,3.19,3.19,0,0,1-.89,2.32,3.19,3.19,0,0,1-4.47,0,3.19,3.19,0,0,1-.89-2.32,3.19,3.19,0,0,1,.89-2.32,3.19,3.19,0,0,1,4.47,0Zm-4.71,10.45h5v28.5h-5Z"></path><path d="M151.37,27.67q2.85,2.94,2.86,8.11V53.39h-5V37.12a7,7,0,0,0-7.6-7.65,8.6,8.6,0,0,0-6.22,2.45,9.62,9.62,0,0,0-2.72,6.22V53.39h-5V24.89h5v6q2.85-6.09,10.83-6.2A10.46,10.46,0,0,1,151.37,27.67Z"></path><path d="M190.21,24.89v28.5h-5V47.84a11.28,11.28,0,0,1-4.31,4.31,12.69,12.69,0,0,1-6.3,1.51,13.6,13.6,0,0,1-7.14-1.86,12.76,12.76,0,0,1-4.82-5.17,16.15,16.15,0,0,1-1.72-7.57,15.71,15.71,0,0,1,1.72-7.46,12.61,12.61,0,0,1,4.85-5.09,13.8,13.8,0,0,1,7.11-1.83,12.88,12.88,0,0,1,6.3,1.48,11.1,11.1,0,0,1,4.31,4.28V24.89Zm-8,22a10,10,0,0,0,3-6.55V38.14a10.13,10.13,0,0,0-3-6.57,9.1,9.1,0,0,0-6.6-2.53,9.44,9.44,0,0,0-5,1.32A9.27,9.27,0,0,0,167.2,34a11.64,11.64,0,0,0,0,10.45,9.07,9.07,0,0,0,3.42,3.61,9.59,9.59,0,0,0,5,1.29A9.15,9.15,0,0,0,182.21,46.84Z"></path><path d="M209.49,26.37a11.86,11.86,0,0,1,6.14-1.64v4.85a9.16,9.16,0,0,0-10.13,8.78v15h-5V24.89h5V31A10.31,10.31,0,0,1,209.49,26.37Z"></path><path d="M226.33,14.44a3.19,3.19,0,0,1,.89,2.32,3.19,3.19,0,0,1-.89,2.32,3.19,3.19,0,0,1-4.47,0,3.19,3.19,0,0,1-.89-2.32,3.19,3.19,0,0,1,.89-2.32,3.19,3.19,0,0,1,4.47,0Zm-4.71,10.45h5v28.5h-5Z"></path><path d="M263.42,24.89v28.5h-5V47.84a11.28,11.28,0,0,1-4.31,4.31,12.69,12.69,0,0,1-6.3,1.51,13.6,13.6,0,0,1-7.14-1.86,12.76,12.76,0,0,1-4.82-5.17,16.15,16.15,0,0,1-1.72-7.57,15.71,15.71,0,0,1,1.72-7.46,12.61,12.61,0,0,1,4.85-5.09,13.8,13.8,0,0,1,7.11-1.83,12.88,12.88,0,0,1,6.3,1.48,11.1,11.1,0,0,1,4.31,4.28V24.89Zm-8,22a10,10,0,0,0,3-6.55V38.14a10.13,10.13,0,0,0-3-6.57,9.1,9.1,0,0,0-6.6-2.53,9.44,9.44,0,0,0-5,1.32A9.27,9.27,0,0,0,240.41,34a11.64,11.64,0,0,0,0,10.45,9.07,9.07,0,0,0,3.42,3.61,9.59,9.59,0,0,0,5,1.29A9.15,9.15,0,0,0,255.42,46.84Z"></path><path d="M23.21,48.37H16.35a11.09,11.09,0,0,1,0-22.18,2.63,2.63,0,1,0,0-5.26,16.35,16.35,0,0,0,0,32.7h6.86A11.1,11.1,0,0,1,34.3,64.72a2.63,2.63,0,0,0,5.26,0A16.37,16.37,0,0,0,23.21,48.37Z"></path><path d="M57.51,20.93a16.39,16.39,0,0,0-7.6,1.87A64.43,64.43,0,0,1,38,27.71a7.33,7.33,0,0,1-3.71.14A11.44,11.44,0,0,1,36.65,5.27,11.44,11.44,0,0,1,48.37,16.7a2.63,2.63,0,0,0,5.26,0A16.7,16.7,0,1,0,23.79,27a16.76,16.76,0,0,0,9.34,6,12.6,12.6,0,0,0,6.39-.22,69.61,69.61,0,0,0,12.84-5.3,11,11,0,0,1,5.15-1.26,11.09,11.09,0,1,1,0,22.18H50.65a16.35,16.35,0,0,0-8.18,2.19,2.63,2.63,0,1,0,2.63,4.56,11.08,11.08,0,0,1,5.54-1.48h6.86a16.35,16.35,0,1,0,0-32.7Z"></path></svg></a><nav class="n1sfru5t nafmcij" aria-label="Main"><a href="/docs/" aria-current="true">Docs</a><a href="/docs/api/">API</a><a href="/docs/migration-guide/">Migration</a><a href="https://github.com/callstack/linaria">GitHub</a></nav><div class="tdny6yq"><button class="spyrgdg" type="button" aria-haspopup="dialog" data-search-open="" data-needs-js=""><span>Search<span> docs</span></span><kbd></kbd></button><span class="ru9v3vn">v8.5.2</span><button class="t1i2y06s" type="button" aria-label="Switch the theme" data-theme-switch="" data-needs-js="">◐</button><a class="m11x4953" href="#docs-menu" data-drawer-open="">Menu</a></div></div><dialog class="dikra02" aria-label="Search docs" data-search=""><div class="b1p3nrs2"><input type="text" class="f12t7193" role="combobox" aria-label="Search docs" aria-autocomplete="list" aria-controls="search-hits" aria-expanded="false" autoCapitalize="off" autoComplete="off" autoCorrect="off" placeholder="Search docs" spellcheck="false"/><button class="c1wdvfw1" type="button" data-search-close="" data-needs-js="">Close</button></div><p class="s1971a00" role="status"></p><div class="hdnn04c" id="search-hits" role="listbox" aria-label="Results" hidden=""></div></dialog></header><main class="w1ie9d3p"><div class="dmdfsl6"><div class="skp4zq6"><nav class="m2u37ij" aria-label="Documentation"><div><p class="l1cq00sd">Getting started</p><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/bundlers-integration/">Bundlers integration</a></li><li><a href="/docs/benefits/">Why Linaria</a></li></ul></div><div><p class="l1cq00sd">Styling</p><ul><li><a href="/docs/basics/">Basics</a></li><li><a href="/docs/dynamic-styles/">Dynamic styles</a></li><li><a href="/docs/theming/">Theming</a></li><li><a href="/docs/atomic-css/">Atomic CSS</a></li><li><a href="/docs/critical-css/">Critical CSS</a></li></ul></div><div><p class="l1cq00sd">Tooling</p><ul><li><a href="/docs/typescript/">TypeScript</a></li><li><a href="/docs/linting/">Linting</a></li><li><a href="/docs/cli/">CLI</a></li></ul></div><div><p class="l1cq00sd">Reference</p><ul><li><a href="/docs/api/">API</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/feature-flags/">Feature flags</a></li></ul></div><div><p class="l1cq00sd">More</p><ul><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/migration-guide/" aria-current="page">Migration guide</a></li></ul></div></nav></div><article class="a5zf2n s1m6tclj" id="page-content" tabindex="-1"><p class="c1xxg36v">More <span aria-hidden="true">/</span> Migration guide</p><h1 class="t1fb5m5r" id="migration-guide">Migration Guide</h1><div class="p1phrpci"><h2 id="8x-from-7x">8.x from 7.x</h2>
+<h3 id="for-users">For Users</h3>
+<p>Linaria 8 updates the WyW toolchain (<code>@wyw-in-js/*</code>) to 2.x stable releases. This is a major release because WyW 2 changes the build-time evaluation pipeline and raises the minimum Node.js version.</p>
+<ul>
+<li>Linaria 8 requires Node.js 22.12+ (aligned with the WyW 2 / Oxc dependency graph).</li>
+<li>The default evaluation mode is WyW&#39;s <code>eval.strategy: &quot;hybrid&quot;</code>. It resolves statically provable values first using Linaria processor static semantics, <code>staticBindings</code>, and statically resolvable imports, then falls back to the evaluator for values that cannot be proven statically.</li>
+<li>Top-level <code>evaluate</code> config should be migrated to <code>eval.strategy</code>. Use <code>execute</code> for evaluator-only compatibility, keep the default <code>hybrid</code> for static-first resolution with evaluator fallback, or use <code>static</code> to reject evaluator fallback.</li>
+<li>Babel config and Babel resolver plugins are no longer used as an implicit module-resolution fallback during WyW evaluation. If evaluated code imports aliased specifiers, move those aliases to WyW configuration with <code>eval.customResolver</code>, <code>eval.resolver</code>, or <code>staticBindings</code>.</li>
+<li>If your project relies on build-time side effects or on the exact order in which evaluated imports execute, compare the generated CSS/JS output after upgrading and use <code>eval.strategy: &quot;execute&quot;</code> where evaluator-only behavior is required.</li>
+<li>CSS rule emission order can change for cascade ties with identical specificity. WyW 2 uses the Oxc/static-first pipeline and can preserve or process imports differently, so make precedence explicit through selector specificity, composition, or source structure where order matters.</li>
+<li>Review <a href="https://wyw-in-js.dev/migration/v2">https://wyw-in-js.dev/migration/v2</a> and <a href="https://wyw-in-js.dev/stability">https://wyw-in-js.dev/stability</a> for the WyW 2 evaluation model, debugging notes, and performance guidance.</li>
+</ul>
+<p>Example evaluator-only compatibility config:</p>
+<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-constant)">module</span><span style="color:var(--code-foreground)">.</span><span style="color:var(--code-token-constant)">exports</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--code-foreground)">  eval</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> {</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    strategy</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> 'execute'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">  }</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">};</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
+<h3 id="for-custom-processor-developers">For Custom Processor Developers</h3>
+<p>Linaria processors now expose WyW 2 static evaluation semantics. Custom processors that integrate with WyW&#39;s static-first path should implement the optional static processor contract in <code>@wyw-in-js/processor-utils</code>; unresolved values can still fall back to the evaluator in <code>hybrid</code> mode.</p>
+<h2 id="7x-from-6x">7.x from 6.x</h2>
+<h3 id="for-users-1">For Users</h3>
+<p>Linaria 7 updates the WyW toolchain (<code>@wyw-in-js/*</code>) to <code>^1.0.0</code> (stable). This affects build-time evaluation (CSS extraction) and can surface previously hidden issues in evaluated modules.</p>
+<ul>
+<li>Review <a href="https://wyw-in-js.dev/stability">https://wyw-in-js.dev/stability</a> for the evaluation model, common pitfalls, and performance guidance.</li>
+<li>Linaria 7 requires Node.js 20+ (aligned with WyW 1.x).</li>
+<li>If you rely on WyW cache internals, note that WyW 1.x can promote fully-statically-evaluatable modules to <code>only: [&#39;*&#39;]</code> and may re-evaluate modules when cached exports are incomplete.</li>
+<li>If you import JSON from code that is evaluated by WyW, add <code>.json</code> to <code>extensions</code> and ensure <code>.json</code> is ignored by evaluation rules (so it&#39;s parsed as JSON, not by Babel).</li>
+<li>Rollup users on WyW 1.0.6: WyW serializes <code>transform()</code> by default; if you hit Rollup &quot;Unexpected early exit&quot; (unresolved plugin promises), try <code>serializeTransform: false</code> in the WyW Rollup plugin config.</li>
+</ul>
+<h2 id="6x-from-5x-4x-3x">6.x from 5.x, 4.x, 3.x</h2>
+<h3 id="for-users-2">For Users</h3>
+<p>The main breaking change is that all tooling has been moved from the <code>@linaria</code> scope to the <code>@wyw-in-js</code> scope. This means that you will need to update your dependencies as follows:</p>
+<div tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Old</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>@linaria/babel-preset</td>
+<td>@wyw-in-js/babel-preset</td>
+</tr>
+<tr>
+<td>@linaria/cli</td>
+<td>@wyw-in-js/cli</td>
+</tr>
+<tr>
+<td>@linaria/esbuild</td>
+<td>@wyw-in-js/esbuild</td>
+</tr>
+<tr>
+<td>@linaria/rollup</td>
+<td>@wyw-in-js/rollup</td>
+</tr>
+<tr>
+<td>@linaria/shaker</td>
+<td>discontinued</td>
+</tr>
+<tr>
+<td>@linaria/vite</td>
+<td>@wyw-in-js/vite</td>
+</tr>
+<tr>
+<td>@linaria/webpack4-loader</td>
+<td>discontinued</td>
+</tr>
+<tr>
+<td>@linaria/webpack5-loader</td>
+<td>@wyw-in-js/webpack-loader</td>
+</tr>
+</tbody></table>
+</div>
+<p>There is no longer a need to install <code>@linaria/shaker</code> as it is now part of <code>@wyw-in-js/transform</code>, which will be installed automatically with the bundler plugins.</p>
+<p>The configuration file has been renamed from <code>linaria.config.js</code> (<code>linariarc</code>) to <code>wyw-in-js.config.js</code> (<code>.wyw-in-jsrc</code>).</p>
+<h3 id="for-custom-processor-developers-1">For Custom Processor Developers</h3>
+<p>Base classes for processors and most helpers have been moved to <code>@wyw-in-js/processor-utils</code>.</p>
+<p>All APIs that had <code>linaria</code> in their names have been renamed:</p>
+<ul>
+<li>The field that stores meta information in runtime has been renamed from <code>__linaria</code> to <code>__wyw_meta</code></li>
+<li>The export with all interpolated values has been renamed from <code>__linariaPreval</code> to <code>__wywPreval</code></li>
+<li>The caller name in Babel has been renamed from <code>linaria</code> to <code>wyw-in-js</code></li>
+</ul>
+<p>For additional information, please visit the <a href="https://wyw-in-js.dev">wyw-in-js.dev</a>.</p>
+<h2 id="4x-3x-from-2x">4.x, 3.x from 2.x</h2>
+<p>This release was mostly a refactor to <a href="https://github.com/callstack/linaria/pull/687/">split into more packages</a>.</p>
+<h3 id="breaking-changes">Breaking changes</h3>
+<p>All these package imports in code need to be updated:</p>
+<div tabindex="0" role="region" aria-label="Table"><table>
+<thead>
+<tr>
+<th>Old</th>
+<th>New</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>linaria</td>
+<td>@linaria/core</td>
+</tr>
+<tr>
+<td>linaria/loader</td>
+<td>@linaria/webpack4-loader, @linaria/webpack5-loader</td>
+</tr>
+<tr>
+<td>linaria/react</td>
+<td>@linaria/react</td>
+</tr>
+<tr>
+<td>linaria/rollup</td>
+<td>@linaria/rollup</td>
+</tr>
+<tr>
+<td>linaria/server</td>
+<td>@linaria/server</td>
+</tr>
+<tr>
+<td>linaria/stylelint-config</td>
+<td>@linaria/stylelint</td>
+</tr>
+</tbody></table>
+</div>
+<p>The <code>shaker</code> evaluator has moved from <code>linaria/evaluators</code> into its own package. You&#39;ll need to add <code>@linaria/shaker</code> to your package.json even if you never import it.</p>
+<p>The Babel preset moved from <code>linaria/babel</code> to <code>@linaria/babel-preset</code> but has to be referenced as <code>@linaria</code> in a Babel config. See <a href="https://github.com/callstack/linaria/issues/704">https://github.com/callstack/linaria/issues/704</a></p>
+<p>In package.json import all the new packages you use.</p>
+<h2 id="2x-from-1x">2.x from 1.x</h2>
+<h3 id="breaking-changes-1">Breaking changes</h3>
+<h4 id="core-js-dependency-removal-and-theoretical-drop-compatibility-for-node-below-10"><code>Core-js</code> dependency removal and <em>theoretical</em> drop compatibility for <code>node</code> below <code>10</code></h4>
+<p>In <a href="https://github.com/callstack/linaria/pull/569">#569</a> We removed <code>core-js</code> dependency.</p>
+<p>It should not effectively affect your users or build pipelines. But it was technically a breaking change.</p>
+<p>We set babel preset that makes all non-browser dependencies compatible with <code>node</code> from version <code>10</code>. But previous setup was using <code>browser</code> env so If you was able to build Linaria with previous versions of node, it should work also now. Support for browsers environment didn&#39;t change.</p>
+<p>After that you should be able to solve issues with <code>core-js</code> dependency in your project, because it will no longer collide with version used by Linaria.</p>
+<h4 id="the-default-evaluation-strategy-has-been-changed-to-shaker">The default <a href="/docs/how-it-works/#evaluators">evaluation strategy</a> has been changed to <code>shaker</code></h4>
+<p>It should not affect existed code since the new strategy is more powerful, but you can always switch to the old one by adding the next <code>rules</code> section to your Linaria-config:</p>
+<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-foreground)">  [</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    {</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      action</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-function)"> require</span><span style="color:var(--code-foreground)">(</span><span style="color:var(--code-token-string-expression)">'linaria/evaluators'</span><span style="color:var(--code-foreground)">).extractor</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    }</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    {</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      test</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> /\/node_modules\//</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      action</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> 'ignore'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    }</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">  ]</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
+</div><nav class="p1qnzeoz" aria-label="Previous and next"><a href="/docs/how-it-works/" rel="prev"><small>Previous</small>How it works</a></nav></article><div class="ai5z8g8"><nav class="t1lpuswj" aria-label="On this page" data-toc=""><p class="l1cq00sd">On this page</p><ul><li><a href="#8x-from-7x">8.x from 7.x</a></li><li class="ndgtpen"><a href="#for-users">For Users</a></li><li class="ndgtpen"><a href="#for-custom-processor-developers">For Custom Processor Developers</a></li><li><a href="#7x-from-6x">7.x from 6.x</a></li><li class="ndgtpen"><a href="#for-users-1">For Users</a></li><li><a href="#6x-from-5x-4x-3x">6.x from 5.x, 4.x, 3.x</a></li><li class="ndgtpen"><a href="#for-users-2">For Users</a></li><li class="ndgtpen"><a href="#for-custom-processor-developers-1">For Custom Processor Developers</a></li><li><a href="#4x-3x-from-2x">4.x, 3.x from 2.x</a></li><li class="ndgtpen"><a href="#breaking-changes">Breaking changes</a></li><li><a href="#2x-from-1x">2.x from 1.x</a></li><li class="ndgtpen"><a href="#breaking-changes-1">Breaking changes</a></li></ul></nav><a class="eel1y18" href="https://github.com/callstack/linaria/edit/master/docs/MIGRATION_GUIDE.md">Edit this page on GitHub</a></div></div><dialog class="d4dcqo2" id="docs-menu" aria-label="Documentation menu" data-drawer="" open=""><button class="c7qpqbt" type="button" data-drawer-close="" data-needs-js="">Close</button><nav class="m2u37ij" aria-label="Documentation"><div><p class="l1cq00sd">Getting started</p><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/bundlers-integration/">Bundlers integration</a></li><li><a href="/docs/benefits/">Why Linaria</a></li></ul></div><div><p class="l1cq00sd">Styling</p><ul><li><a href="/docs/basics/">Basics</a></li><li><a href="/docs/dynamic-styles/">Dynamic styles</a></li><li><a href="/docs/theming/">Theming</a></li><li><a href="/docs/atomic-css/">Atomic CSS</a></li><li><a href="/docs/critical-css/">Critical CSS</a></li></ul></div><div><p class="l1cq00sd">Tooling</p><ul><li><a href="/docs/typescript/">TypeScript</a></li><li><a href="/docs/linting/">Linting</a></li><li><a href="/docs/cli/">CLI</a></li></ul></div><div><p class="l1cq00sd">Reference</p><ul><li><a href="/docs/api/">API</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/feature-flags/">Feature flags</a></li></ul></div><div><p class="l1cq00sd">More</p><ul><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/migration-guide/" aria-current="page">Migration guide</a></li></ul></div></nav></dialog></main><footer class="w1ie9d3p"><nav class="ljjjle8" aria-label="Project"><a href="https://github.com/callstack/linaria/blob/master/LICENSE">MIT License</a><a href="https://github.com/callstack/linaria">GitHub</a><a href="https://www.npmjs.com/package/@linaria/core">npm</a><a href="https://github.com/callstack/linaria/releases">Releases</a></nav></footer>
+  </body>
+</html>

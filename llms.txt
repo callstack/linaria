@@ -1,0 +1,29 @@
+# Linaria
+
+> Zero-runtime CSS in JS: styles are extracted to CSS files at build time.
+
+## Getting started
+- [Getting started](https://linaria.dev/docs/): Linaria can be used with any framework, with additional helpers for React.
+- [Bundlers integration](https://linaria.dev/docs/bundlers-integration/): How to set up Linaria with webpack, esbuild, Rollup, Vite and Svelte.
+- [Why Linaria](https://linaria.dev/docs/benefits/): Unlike regular CSS, Linaria will generate scoped class names so that there's no collision between multiple styles in a large application. It's automatic,…
+
+## Styling
+- [Basics](https://linaria.dev/docs/basics/): Linaria uses the tagged template literal syntax for defining styles. This is a new syntax introduced in the recent versions of JavaScript.
+- [Dynamic styles](https://linaria.dev/docs/dynamic-styles/): Sometimes we have some styles based on component's props or state, or dynamic in some way. If you use the styled helper with React, this is automatically…
+- [Theming](https://linaria.dev/docs/theming/): There are several approaches you can use for theming. Depending on the browser support and requirements, you can pick the approach that suits you the best.
+- [Atomic CSS](https://linaria.dev/docs/atomic-css/): Atomic CSS is an approach to styling that reduces payload sizes for style delivery, and allows style composition and reuse easily. This document describes the…
+- [Critical CSS](https://linaria.dev/docs/critical-css/): Since Linaria extracts the CSS statically at build time, you don't need to setup a server rendering. Usually, critical CSS extraction will be automatic if you…
+
+## Tooling
+- [TypeScript](https://linaria.dev/docs/typescript/): The styled tag infers types automatically for HTML elements.
+- [Linting](https://linaria.dev/docs/linting/): For linting styles with stylelint 13, use @linaria/stylelint. For linting styles with stylelint 14, use @linaria/stylelint-config-standard-linaria.
+- [CLI](https://linaria.dev/docs/cli/): Linaria CLI (@linaria/cli) allows you to extract CSS from your source files using a command line.
+
+## Reference
+- [API](https://linaria.dev/docs/api/): Linaria exposes a core css method alongside with small, but just enough amount of helpers.
+- [Configuration](https://linaria.dev/docs/configuration/): Linaria uses WyW-in-JS under the hood and can be customized using a JavaScript, JSON or YAML file.
+- [Feature flags](https://linaria.dev/docs/feature-flags/): Feature flags are used to enable or disable specific features provided. The features option in the configuration allows you to control the availability of…
+
+## More
+- [How it works](https://linaria.dev/docs/how-it-works/): The Babel plugin will look for css and styled tags in your code, extract the CSS out and return it in the file's metadata.
+- [Migration guide](https://linaria.dev/docs/migration-guide/): Linaria 8 updates the WyW toolchain (@wyw-in-js/*) to 2.x stable releases. This is a major release because WyW 2 changes the build-time evaluation pipeline…

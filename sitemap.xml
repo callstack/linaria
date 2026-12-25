@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://linaria.dev/</loc></url>
+  <url><loc>https://linaria.dev/docs/</loc></url>
+  <url><loc>https://linaria.dev/docs/bundlers-integration/</loc></url>
+  <url><loc>https://linaria.dev/docs/benefits/</loc></url>
+  <url><loc>https://linaria.dev/docs/basics/</loc></url>
+  <url><loc>https://linaria.dev/docs/dynamic-styles/</loc></url>
+  <url><loc>https://linaria.dev/docs/theming/</loc></url>
+  <url><loc>https://linaria.dev/docs/atomic-css/</loc></url>
+  <url><loc>https://linaria.dev/docs/critical-css/</loc></url>
+  <url><loc>https://linaria.dev/docs/typescript/</loc></url>
+  <url><loc>https://linaria.dev/docs/linting/</loc></url>
+  <url><loc>https://linaria.dev/docs/cli/</loc></url>
+  <url><loc>https://linaria.dev/docs/api/</loc></url>
+  <url><loc>https://linaria.dev/docs/configuration/</loc></url>
+  <url><loc>https://linaria.dev/docs/feature-flags/</loc></url>
+  <url><loc>https://linaria.dev/docs/how-it-works/</loc></url>
+  <url><loc>https://linaria.dev/docs/migration-guide/</loc></url>
+</urlset>
