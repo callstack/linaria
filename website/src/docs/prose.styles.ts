@@ -92,15 +92,9 @@ export const prose = css`
     font-size: 13px;
     line-height: 1.7;
     overflow-x: auto;
-    padding: 18px 20px;
+    /* On the right, room to scroll the code out from under the copy button */
+    padding: 18px 84px 18px 20px;
     tab-size: 2;
-  }
-
-  /* Room to scroll the code out from under the copy button */
-  @media (hover: none) {
-    pre {
-      padding-right: 84px;
-    }
   }
 
   pre code {
@@ -109,7 +103,6 @@ export const prose = css`
     padding: 0;
   }
 
-  /* Every quote of the docs is a note */
   blockquote {
     background: var(--panel);
     border-left: 2px solid var(--accent);
@@ -118,7 +111,9 @@ export const prose = css`
     padding: 14px 20px;
   }
 
-  blockquote::before {
+  /* A quote with a paragraph is a note. One that has only code, as a type
+     definition, gets no label. */
+  blockquote:has(> p)::before {
     content: 'Note';
     display: block;
     font: 500 10px var(--mono);
@@ -130,6 +125,15 @@ export const prose = css`
   blockquote p {
     font-size: 15.5px;
     margin: 0;
+  }
+
+  /* The box around a code block: the quote has its own padding */
+  blockquote > div:first-child {
+    margin-top: 0;
+  }
+
+  blockquote > div:last-child {
+    margin-bottom: 0;
   }
 
   blockquote code {

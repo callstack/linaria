@@ -111,6 +111,9 @@ export const secondary = css`
   padding: 4px 0;
 
   &::after {
+    /* The second line hides the arrow from screen readers. A browser that does
+       not know the text after the slash takes the first one. */
+    content: ' →';
     content: ' →' / '';
   }
 
