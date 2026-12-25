@@ -145,6 +145,37 @@ Dependencies: NA
 
 `;
 
+exports[`strategy shaker compiles atomic css with at-rules that hold descriptors 1`] = `"export const x = "atm_bx_tskbnd";"`;
+
+exports[`strategy shaker compiles atomic css with at-rules that hold descriptors 2`] = `
+
+CSS:
+
+@font-face {
+    font-family: 'Icons';
+    src: url('/icons.woff2') format('woff2');
+  }
+@property --angle {
+    syntax: '<angle>';
+    inherits: false;
+    initial-value: 0deg;
+  }
+@function --double(--size) {
+    --factor: 2;
+    result: calc(var(--size) * var(--factor));
+  }
+@supports (font-variation-settings: normal) {
+    @font-face {
+      font-family: 'Icons';
+      src: url('/icons-variable.woff2') format('woff2');
+    }
+  }
+.atm_bx_tskbnd.atm_bx_tskbnd{font-family:'Icons';}
+
+Dependencies: NA
+
+`;
+
 exports[`strategy shaker compiles atomic css with keyframes 1`] = `
 "/* @flow */
 
@@ -167,6 +198,26 @@ CSS:
 .atm_p_x1wbsp{animation:fade 1s infinite;}
 .atm_26_5scuol{background:red;}
 .atm_e2_12xxubj{height:100px;}
+
+Dependencies: NA
+
+`;
+
+exports[`strategy shaker compiles atomic css with keyframes in conditional at-rules 1`] = `"export const x = "atm_p_pee4ka";"`;
+
+exports[`strategy shaker compiles atomic css with keyframes in conditional at-rules 2`] = `
+
+CSS:
+
+@keyframes slide { from { left: 0; } to { left: 9px; } }
+@media (prefers-reduced-motion: reduce) {
+    @supports (opacity: 0) {
+      @keyframes slide { from { opacity: 0; } to { opacity: 1; } }
+    }
+  }
+@-webkit-keyframes slide { from { left: 0; } to { left: 9px; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+.atm_p_pee4ka{animation:slide 1s;}
 
 Dependencies: NA
 

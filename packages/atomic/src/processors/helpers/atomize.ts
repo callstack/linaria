@@ -24,6 +24,29 @@ function hashProperty(property: string) {
   return slugify(property);
 }
 
+// At-rules that hold keyframes or descriptors instead of styles for an element.
+// They only work as a whole, so they can't be split into atoms.
+const wholeAtRules =
+  /^(?:(?:-\w+-)?keyframes|counter-style|font-face|font-feature-values|font-palette-values|function|page|position-try|property|view-transition)$/i;
+
+// Keeps the at-rules around a whole at-rule (`@media`, `@supports`, etc.) and
+// drops the selectors, which don't apply to it.
+const withParentAtRules = (atRule: AtRule): AtRule => {
+  let result = atRule.clone();
+  let parent = atRule.parent as Document | Container | undefined;
+  while (parent) {
+    if (parent.type === 'atrule') {
+      const wrapper = (parent as AtRule).clone();
+      wrapper.removeAll();
+      wrapper.append(result);
+      result = wrapper;
+    }
+    parent = parent.parent;
+  }
+
+  return result;
+};
+
 const parseCss = (cssText: string) => {
   try {
     return postcss.parse(cssText);
@@ -45,14 +68,14 @@ export default function atomize(cssText: string, hasPriority = false) {
 
   const stylesheet = parseCss(cssText);
 
-  // We want to extract all keyframes and leave them as-is.
-  // This isn't scoped locally yet
-  stylesheet.walkAtRules('keyframes', (atRule) => {
-    atRule.remove();
+  // We want to extract all keyframes, font faces, etc. and leave them as-is.
+  // Keyframes aren't scoped locally yet
+  stylesheet.walkAtRules(wholeAtRules, (atRule) => {
     atomicRules.push({
       property: atRule.name,
-      cssText: atRule.toString(),
+      cssText: withParentAtRules(atRule).toString(),
     });
+    atRule.remove();
   });
 
   stylesheet.walkDecls((decl) => {

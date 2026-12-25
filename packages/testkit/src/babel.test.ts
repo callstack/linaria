@@ -1360,6 +1360,67 @@ describe('strategy shaker', () => {
     expect(metadata).toMatchSnapshot();
   });
 
+  it('compiles atomic css with keyframes in conditional at-rules', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+    import { css } from '@linaria/atomic';
+
+    export const x = css\`
+      @keyframes slide { from { left: 0; } to { left: 9px; } }
+      @media (prefers-reduced-motion: reduce) {
+        @supports (opacity: 0) {
+          @keyframes slide { from { opacity: 0; } to { opacity: 1; } }
+        }
+      }
+      @-webkit-keyframes slide { from { left: 0; } to { left: 9px; } }
+      &:hover {
+        @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+      }
+      animation: slide 1s;
+    \`;
+      `,
+      [evaluator]
+    );
+
+    expect(code).toMatchSnapshot();
+    expect(metadata).toMatchSnapshot();
+  });
+
+  it('compiles atomic css with at-rules that hold descriptors', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+    import { css } from '@linaria/atomic';
+
+    export const x = css\`
+      @font-face {
+        font-family: 'Icons';
+        src: url('/icons.woff2') format('woff2');
+      }
+      @property --angle {
+        syntax: '<angle>';
+        inherits: false;
+        initial-value: 0deg;
+      }
+      @function --double(--size) {
+        --factor: 2;
+        result: calc(var(--size) * var(--factor));
+      }
+      @supports (font-variation-settings: normal) {
+        @font-face {
+          font-family: 'Icons';
+          src: url('/icons-variable.woff2') format('woff2');
+        }
+      }
+      font-family: 'Icons';
+    \`;
+      `,
+      [evaluator]
+    );
+
+    expect(code).toMatchSnapshot();
+    expect(metadata).toMatchSnapshot();
+  });
+
   it('compiles atomic styled with static css', async () => {
     const { code, metadata } = await transform(
       dedent`
@@ -1414,6 +1475,26 @@ describe('strategy shaker', () => {
     expect(code).toMatch(/class: "Component_[a-z0-9]+"/);
     expect(code).toContain('atomic: true');
     expect(cssText).toContain('@keyframes fade');
+  });
+
+  it('compiles atomic styled with only a font face', async () => {
+    const { code, cssText } = await transform(
+      dedent`
+    import { styled } from '@linaria/atomic';
+
+    const Component = styled.div\`
+      @font-face { font-family: 'Icons'; src: url('/icons.woff2'); }
+    \`;
+
+    console.log(Component);
+      `,
+      [evaluator]
+    );
+
+    expect(code).toMatch(/class: "Component_[a-z0-9]+"/);
+    expect(cssText).toContain(
+      "@font-face { font-family: 'Icons'; src: url('/icons.woff2'); }"
+    );
   });
 
   it('compiles atomic css with unique atoms based on key value pairs', async () => {
