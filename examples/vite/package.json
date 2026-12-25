@@ -6,7 +6,7 @@
   "main": "index.js",
   "type": "module",
   "dependencies": {
-    "linaria-website": "workspace:^"
+    "linaria-example-app": "workspace:^"
   },
   "devDependencies": {
     "@rollup/plugin-node-resolve": "^15.2.1",

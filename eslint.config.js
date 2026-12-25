@@ -497,29 +497,6 @@ const configs = [
       '@typescript-eslint/no-unused-expressions': 0,
     },
   },
-  ...forFiles(
-    ['website/**/*.jsx'],
-    [
-      compat.extends('airbnb'),
-      prettierRecommended,
-      compat.extends('plugin:import/recommended'),
-      {
-        settings: {
-          react: {
-            version: 'detect',
-          },
-        },
-        languageOptions: {
-          ecmaVersion: 'latest',
-        },
-        rules: {
-          'import/no-unresolved': noUnresolved,
-          'global-require': 0,
-          'no-unused-vars': noUnusedVars,
-        },
-      },
-    ]
-  ),
   {
     // ESLint 9 relaxed the defaults of these two rules; keep what ESLint 8 reported
     files: ['**/*.js', '**/*.jsx', '**/*.ts', '**/*.tsx'],
@@ -536,6 +513,33 @@ const configs = [
     files: ['website/**'],
     settings: {
       'import/core-modules': [],
+    },
+    rules: {
+      // Node resolves the ESM scripts of the site only with the extension
+      'import/extensions': 0,
+      // The site is private and runs its dependencies at build time only
+      'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
+      // The resolver does not read `exports`, which is all that vite has. tsc checks the imports,
+      // but for those of the test files: the typecheck of the site leaves them out
+      'import/no-unresolved': 0,
+      // The modules of the site export by name, also when there is one export
+      'import/prefer-default-export': 0,
+      // The scripts run in Node, which has iterators
+      'no-restricted-syntax': noRestrictedSyntax,
+    },
+  },
+  {
+    files: ['website/scripts/**/*.js'],
+    rules: {
+      // The build reports to the terminal
+      'no-console': 0,
+    },
+  },
+  {
+    files: ['website/**/*.ts', 'website/**/*.tsx'],
+    rules: {
+      // The types of the site list their fields by meaning, not by the alphabet
+      '@typescript-eslint/member-ordering': 0,
     },
   },
   ...forFiles(['website/src/**'], [compat.env({ browser: true })]),

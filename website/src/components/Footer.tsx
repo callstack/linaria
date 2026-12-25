@@ -1,0 +1,15 @@
+import { REPO_URL } from '../site-info.js';
+import { wrap } from '../theme/base.styles';
+
+import { links } from './Footer.styles';
+
+export const Footer = () => (
+  <footer className={wrap}>
+    <nav className={links} aria-label="Project">
+      <a href={`${REPO_URL}/blob/master/LICENSE`}>MIT License</a>
+      <a href={REPO_URL}>GitHub</a>
+      <a href="https://www.npmjs.com/package/@linaria/core">npm</a>
+      <a href={`${REPO_URL}/releases`}>Releases</a>
+    </nav>
+  </footer>
+);

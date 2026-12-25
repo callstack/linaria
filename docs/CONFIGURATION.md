@@ -290,7 +290,7 @@ module.exports = {
 
 - `features: Record<string, FeatureFlag>`
 
-  A map of feature flags to enable/disable. See [Feature Flags](./FEATURE_FLAGS.md##feature-flags) for more information.
+  A map of feature flags to enable/disable. See [Feature Flags](./FEATURE_FLAGS.md#feature-flags) for more information.
 
 ## `@linaria/babel-preset`
 
@@ -420,8 +420,6 @@ export default Header;
 
 If you run `npm run dev`, you should be able to see a button next to the nav title, with red bold text.
 
-You can take a look at this example [here](../examples/Preact)
-
 ## Gatsby
 
 If you wish you use Gatsby, we recommend you to use the `gatsby-cli` and start from there. The following configuration assumes you are using the default template provided by gatsby-cli. Start by creating your project using:
@@ -435,8 +433,6 @@ Now, you have two options. You can use `gatsby-plugin-linaria` or create a custo
 ### gatsby-plugin-linaria
 
 This is an easier and more straightforward way of integrating Linaria with Gatsby. Check [plugin docs](https://github.com/cometkim/gatsby-plugin-linaria) for instructions.
-
-You can also take a look at the example [here](../examples/gatsby/plugin)
 
 ### Custom config
 
@@ -496,4 +492,4 @@ exports.onCreateWebpackConfig = ({ actions, loaders, getConfig, stage }) => {
 
 If you want to know more about extending Webpack config in Gatsby projects, check out [relevant Gatsby docs](https://www.gatsbyjs.org/docs/add-custom-webpack-config/).
 
-With that done, you should be all set! You can take a look at the minimal example using the above configuration [here](../examples/gatsby/custom-config).
+With that done, you should be all set!

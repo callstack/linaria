@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "license": "MIT",
   "dependencies": {
-    "linaria-website": "workspace:^"
+    "linaria-example-app": "workspace:^"
   },
   "devDependencies": {
     "@wyw-in-js/esbuild": "2.8.0",
