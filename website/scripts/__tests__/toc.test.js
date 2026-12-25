@@ -15,14 +15,16 @@ test('before the first heading no section is being read', () => {
   assert.equal(currentSection([], 150), null);
 });
 
-test('the line is in the upper part of the window', () => {
+test('a followed heading is marked, not the subheading right below it', () => {
   const page = { windowHeight: 900, pageHeight: 5000 };
-  assert.equal(readingLine({ ...page, scrolled: 0 }), 150);
-  assert.equal(readingLine({ ...page, scrolled: 2000 }), 150);
-  assert.equal(
-    readingLine({ windowHeight: 300, pageHeight: 5000, scrolled: 2000 }),
-    75
-  );
+  for (const scrolled of [0, 2000]) {
+    const line = readingLine({ ...page, scrolled });
+    // The browser puts the heading at the top of the window. The next one is
+    // 70 px below it where there is no text between them.
+    assert.equal(currentSection([-400, 0, 70], line), 1);
+    // A heading a little below the edge is being read too
+    assert.equal(currentSection([-400, 40, 600], line), 1);
+  }
 });
 
 test('at the end of the page the line is the lower edge of the window', () => {
@@ -30,10 +32,9 @@ test('at the end of the page the line is the lower edge of the window', () => {
   const page = { windowHeight: 900, pageHeight: 5000 };
   assert.equal(readingLine({ ...page, scrolled: 4100 }), 900);
   assert.equal(readingLine({ ...page, scrolled: 4099.4 }), 900);
-  assert.equal(readingLine({ ...page, scrolled: 4090 }), 150);
+  assert.ok(readingLine({ ...page, scrolled: 4090 }) < 100);
   // A page that does not scroll is at its top
-  assert.equal(
-    readingLine({ windowHeight: 900, pageHeight: 900, scrolled: 0 }),
-    150
+  assert.ok(
+    readingLine({ windowHeight: 900, pageHeight: 900, scrolled: 0 }) < 100
   );
 });

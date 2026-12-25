@@ -1,7 +1,11 @@
 // Which section of a document is being read, without the page around it.
 
-/** How far below the upper edge of the window the reader is taken to read. */
-const LINE = 150;
+/**
+ * How far below the upper edge of the window the reader is taken to read. A
+ * followed link puts its heading at that edge, and a subheading right below it
+ * is only 70 px away: a line as low as that would mark the subheading instead.
+ */
+const LINE = 60;
 
 /**
  * The height, from the upper edge of the window, that a heading has to pass for
@@ -13,7 +17,7 @@ const LINE = 150;
 export const readingLine = ({ scrolled, windowHeight, pageHeight }) => {
   // Browsers scroll by parts of a pixel and round the heights
   const atEnd = scrolled > 0 && scrolled + windowHeight >= pageHeight - 1;
-  return atEnd ? windowHeight : Math.min(LINE, windowHeight / 4);
+  return atEnd ? windowHeight : LINE;
 };
 
 /**
