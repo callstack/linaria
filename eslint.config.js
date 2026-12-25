@@ -519,7 +519,8 @@ const configs = [
       'import/extensions': 0,
       // The site is private and runs its dependencies at build time only
       'import/no-extraneous-dependencies': ['error', { devDependencies: true }],
-      // The resolver does not read `exports`, which is all that vite has; tsc checks the imports
+      // The resolver does not read `exports`, which is all that vite has. tsc checks the imports,
+      // but for those of the test files: the typecheck of the site leaves them out
       'import/no-unresolved': 0,
       // The modules of the site export by name, also when there is one export
       'import/prefer-default-export': 0,
@@ -537,7 +538,7 @@ const configs = [
   {
     files: ['website/**/*.ts', 'website/**/*.tsx'],
     rules: {
-      // The shared types list their fields by meaning, not by the alphabet
+      // The types of the site list their fields by meaning, not by the alphabet
       '@typescript-eslint/member-ordering': 0,
     },
   },
