@@ -10,7 +10,7 @@ The core team works directly on GitHub and all work is public.
 
 ### Development workflow
 
-> **Working on your first pull request?** You can learn how from this *free* series: [How to Contribute to an Open Source Project on GitHub](https://egghead.io/series/how-to-contribute-to-an-open-source-project-on-github).
+> **Working on your first pull request?** You can learn how from this *free* series: [How to Contribute to an Open Source Project on GitHub](https://egghead.io/courses/how-to-contribute-to-an-open-source-project-on-github).
 
 1. Fork the repo and create your branch from `master` (a guide on [how to fork a repository](https://help.github.com/articles/fork-a-repo/)).
 
@@ -90,28 +90,17 @@ To unlink it:
 yarn unlink linaria
 ```
 
-### Debugging and deep dive into babel plugin
+### Debugging
 
-To understand what is actually going in under the hood of Linaria we recommend to first read the top-level [How it works](/docs/HOW_IT_WORKS.md).
-Then you can run Linaria in debug mode for a specific file from you project and see step-by-step logs informing what is happening.
+To understand what is going on under the hood of Linaria, first read [How it works](/docs/HOW_IT_WORKS.md). The build-time work is done by [WyW-in-JS](https://wyw-in-js.dev). To see its step-by-step logs, run your build with the debug logs turned on, for example:
 
 ```sh
-DEBUG=linaria* LINARIA_LOG=debug npx babel -d dist PATH_TO_COMPONENT
+DEBUG=wyw-in-js:* npx vite build
 ```
-
-> In example we use `npx` to run babel, but you can also put this script into package.json with removed `npx` to run it.
-
-You will see how the babel part of Linaria work, result JS file will be stored in `dist` directory. You will not see the resulting CSS file, because this is the role of next layer - bundlers (CSS content is stored in babel metadata to be consumed by bundler).
 
 ### Publishing a release
 
-We use [release-it](https://github.com/webpro/release-it) to automate our release. If you have publish access to the NPM package, run the following from the master branch to publish a new release:
-
-```sh
-yarn release
-```
-
-NOTE: You must have a `GITHUB_TOKEN` environment variable available. You can create a GitHub access token with the "repo" access [here](https://github.com/settings/tokens).
+Releases are automated with [changesets](https://github.com/changesets/changesets). When pull requests with changesets are merged into `master`, the `Release` workflow opens or updates the "Version Packages" pull request. Merging that pull request publishes the new versions to npm.
 
 ## Reporting New Issues
 
