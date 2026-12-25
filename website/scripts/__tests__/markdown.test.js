@@ -146,6 +146,19 @@ test('code is coloured with the variables of the theme only', () => {
   assert.doesNotMatch(html, /<pre|<code|<div/);
 });
 
+test('a slow machine does not lose the colours of a line', (t) => {
+  const expected = highlight('const a = 1;', 'js');
+  assert.match(expected, /var\(--code-token-constant\)/);
+
+  // Every reading of the clock is a second later than the one before
+  let now = 0;
+  t.mock.method(Date, 'now', () => {
+    now += 1000;
+    return now;
+  });
+  assert.equal(highlight('const a = 1;', 'js'), expected);
+});
+
 test('every heading in the body carries its id', () => {
   const { html } = renderMarkdown(
     '# T\n\n## The `css` tag\n\n# Next\n\n###### Deep'
