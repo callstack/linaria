@@ -113,6 +113,25 @@ test('titles and descriptions are present and titles differ', () => {
     assert.match(read(file), /<meta name="description" content="[^"]+">/);
 });
 
+test('every page begins with a link to its content', () => {
+  for (const file of htmlFilesUnder('.')) {
+    const html = read(file);
+    const [, id] =
+      /<body>\s*<a\b[^>]*href="#([^"]+)"[^>]*>Skip to content<\/a>/.exec(
+        html
+      ) ?? [];
+    assert.ok(id, file);
+    const targets = html.match(
+      new RegExp(`<\\w+\\b[^>]*\\sid="${id}"[^>]*>`, 'g')
+    );
+    assert.equal(targets?.length, 1, file);
+    // The menu of the docs lies between the header and the article
+    const tag = file.startsWith('docs/') ? 'article' : 'main';
+    assert.match(targets[0], new RegExp(`^<${tag}\\b`), file);
+    assert.match(targets[0], /\stabindex="-1"/, file);
+  }
+});
+
 test('without JavaScript the menu opens as a part of the page', () => {
   const html = read('docs/basics/index.html');
   const link = /<a\b[^>]*data-drawer-open[^>]*>/.exec(html)?.[0] ?? '';

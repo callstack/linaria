@@ -1,3 +1,7 @@
+import { cx } from '@linaria/core';
+
+import { CONTENT_ID } from '../components/SkipLink';
+import { skipTarget } from '../components/SkipLink.styles';
 import type { Doc, MenuGroup } from '../types';
 
 import {
@@ -65,7 +69,11 @@ export const DocPage = ({ doc, groups, editUrl }: Props) => {
           <Menu groups={groups} />
         </div>
 
-        <article className={article}>
+        <article
+          className={cx(article, skipTarget)}
+          id={CONTENT_ID}
+          tabIndex={-1}
+        >
           <p className={crumb}>
             {doc.group} <span aria-hidden="true">/</span> {doc.label}
           </p>
