@@ -141,11 +141,6 @@ export const install = css`
   code {
     min-width: 0;
   }
-
-  /* A line would break at the hyphens of the name */
-  code span {
-    white-space: nowrap;
-  }
 `;
 
 export const copy = css`

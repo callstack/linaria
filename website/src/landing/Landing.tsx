@@ -51,10 +51,7 @@ export const Landing = ({ samples }: { samples: Sample[] }) => (
             </div>
             <div className={install}>
               <span aria-hidden="true">$</span>
-              <code>
-                npm install @linaria/core @linaria/react{' '}
-                <span>@wyw-in-js/babel-preset</span>
-              </code>
+              <code>npm install @linaria/core @linaria/react</code>
               <button
                 className={copy}
                 type="button"

@@ -3,18 +3,18 @@
 ## Installation
 
 ```sh
-npm install @linaria/core @linaria/react @wyw-in-js/babel-preset
+npm install @linaria/core @linaria/react
 ```
 
 or
 
 ```sh
-yarn add @linaria/core @linaria/react @wyw-in-js/babel-preset
+yarn add @linaria/core @linaria/react
 ```
 
 ## Setup
 
-Linaria is now built on top of [wyw-in-js.dev](https://wyw-in-js.dev/). It supports various bundlers to extract the CSS at build time. To configure your bundler, check the following guides on the wyw-in-js.dev site:
+Linaria is now built on top of [wyw-in-js.dev](https://wyw-in-js.dev/). It supports various bundlers to extract the CSS at build time. To install and configure the plugin for your bundler, check the following guides on the wyw-in-js.dev site:
 
 - [Bun](https://wyw-in-js.dev/bundlers/bun)
 - [esbuild](https://wyw-in-js.dev/bundlers/esbuild)
