@@ -45,7 +45,7 @@ export const DOC_GROUPS = [
       {
         file: 'LINTING.md',
         description:
-          'For linting styles with stylelint 13, use @linaria/stylelint. For linting styles with stylelint 14, use @linaria/stylelint-config-standard-linaria.',
+          'Linaria styles are linted with stylelint through @linaria/postcss-linaria, a custom syntax that lets stylelint read the CSS inside css and styled tags.',
       },
       { file: 'CLI.md' },
     ],
@@ -56,7 +56,7 @@ export const DOC_GROUPS = [
       {
         file: 'API.md',
         description:
-          'Linaria exposes a core css method alongside with small, but just enough amount of helpers.',
+          'Linaria exposes a core css tag alongside a small set of helpers.',
       },
       {
         file: 'CONFIGURATION.md',
@@ -72,7 +72,7 @@ export const DOC_GROUPS = [
       {
         file: 'HOW_IT_WORKS.md',
         description:
-          "The Babel plugin will look for css and styled tags in your code, extract the CSS out and return it in the file's metadata.",
+          'The transform looks for css and styled tags in your code, extracts the CSS and returns it together with the transformed code.',
       },
       { file: 'MIGRATION_GUIDE.md', label: 'Migration guide' },
     ],
