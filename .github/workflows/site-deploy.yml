@@ -27,6 +27,9 @@ jobs:
       - name: Install and prepare
         run: pnpm install --frozen-lockfile --strict-peer-dependencies
 
+      - name: Test the website
+        run: pnpm --filter linaria-website test
+
       - name: Deploy 🚀
         uses: JamesIves/github-pages-deploy-action@132898c54c57c7cc6b80eb3a89968de8fc283505 # 3.7.1
         with:
