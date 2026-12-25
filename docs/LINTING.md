@@ -1,51 +1,16 @@
 # Linting
 
-There are separate installations based on whether you use stylelint v13 or stylelint v14
+Linaria styles are linted with [stylelint](https://stylelint.io/) through `@linaria/postcss-linaria`, a custom syntax that lets stylelint read the CSS inside `css` and `styled` tags.
 
-## Stylelint 13
+## Installation
 
-For linting styles with [stylelint 13](https://stylelint.io/), use `@linaria/stylelint`.
-
-### Installation
-
-Install `stylelint` and optionally your favorite config (such as `stylelint-config-recommended`) in your project:
+Install `stylelint` and `@linaria/stylelint-config-standard-linaria`:
 
 ```bash
-yarn add --dev stylelint stylelint-config-recommended @linaria/stylelint
+yarn add --dev stylelint@14 @linaria/stylelint-config-standard-linaria
 ```
 
-### Configuring stylelint
-
-All you need to do is to set your config to extend from `@linaria/stylelint`.
-
-Here's the example `.stylelintrc` configuration file:
-
-```json
-{
-  "extends": [
-    "stylelint-config-recommended",
-    "@linaria/stylelint"
-  ]
-}
-```
-
-Please refer to the [official stylelint documentation](https://stylelint.io/user-guide/configure/) for more info about configuration.
-
-The preprocessor will use the [options from the configuration file](/docs/CONFIGURATION.md) for processing your files.
-
-## Stylelint 14
-
-For linting styles with [stylelint 14](https://stylelint.io/), use `@linaria/stylelint-config-standard-linaria`.
-
-### Installation
-
-Install `stylelint` and `@linaria/stylelint-config-standard-linaria`
-
-```bash
-yarn add --dev stylelint @linaria/stylelint-config-standard-linaria
-```
-
-### Configuring stylelint
+## Configuring stylelint
 
 For the standard configuration you can extend from `@linaria/stylelint-config-standard-linaria`.
 
@@ -61,20 +26,26 @@ Here's an example `.stylelintrc` configuration file:
 
 `@linaria/stylelint-config-standard-linaria` extends `stylelint-config-standard` which extends `stylelint-config-recommended` so you do NOT need to add those separately.  It also sets the customSyntax as `@linaria/postcss-linaria` and adds a few rules.
 
-Alternatively, to just use the custom syntax you can add `@linaria/postcss-linaria`
-Here's an example `.stylelintrc` configuration file:
+The config is made for stylelint 14: stylelint 16 and later no longer have some of the rules it turns on. With a later stylelint, or to choose the rules yourself, use only the custom syntax. Install `@linaria/postcss-linaria` and `postcss`:
+
+```bash
+yarn add --dev stylelint postcss @linaria/postcss-linaria
+```
+
+and set it as `customSyntax` next to your rules. Here's an example `.stylelintrc` configuration file:
 
 ```json
 {
-  "customSyntax": "@linaria/postcss-linaria"
+  "customSyntax": "@linaria/postcss-linaria",
+  "rules": {
+    "color-no-invalid-hex": true
+  }
 }
 ```
 
+The custom syntax supports `stylelint --fix`.
+
 Please refer to the [official stylelint documentation](https://stylelint.io/user-guide/configure/) for more info about configuration.
-
-### Why did the configuration change between Stylelint v13 and v14?
-
-Stylelint 14 encourages the use of a [custom syntax](https://stylelint.io/developer-guide/syntaxes/) instead of a processor. `@linaria/stylelint-config-standard-linaria` sets the custom syntax to `@linaria/postcss-linaria`, a custom syntax for linaria, whereas @linaria/stylelint uses a processor.  The custom syntax has the benefit of being able to support `stylelint --fix` whereas the processor cannot.
 
 ## Usage
 
@@ -83,7 +54,7 @@ Stylelint 14 encourages the use of a [custom syntax](https://stylelint.io/develo
 Add the following to your `package.json` scripts:
 
 ```json
-"lint:css": "stylelint src/**/*.js"
+"lint:css": "stylelint \"src/**/*.js\""
 ```
 
 Now, you can run `yarn lint:css` to lint the CSS in your JS files with stylelint.
