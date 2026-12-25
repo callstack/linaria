@@ -1,4 +1,6 @@
 // Marks the section being read in "On this page".
+import { WIDE } from '../theme/breakpoints';
+
 import { currentSection, readingLine } from './toc-core.js';
 
 const toc = document.querySelector('[data-toc]');
@@ -11,7 +13,7 @@ if (toc) {
     return heading ? [{ link, heading }] : [];
   });
   // A narrow page hides the list
-  const wide = matchMedia('(min-width: 941px)');
+  const wide = matchMedia(WIDE);
   let frame: number | undefined;
 
   const mark = () => {

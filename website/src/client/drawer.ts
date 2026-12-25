@@ -1,5 +1,7 @@
 // The menu of the docs on a narrow page. In the HTML the button is a link to
 // the menu at the foot of the page; here the menu becomes a drawer.
+import { WIDE } from '../theme/breakpoints';
+
 const button = document.querySelector<HTMLElement>('[data-drawer-open]');
 const drawer = document.querySelector<HTMLDialogElement>('[data-drawer]');
 
@@ -40,7 +42,7 @@ if (button && drawer) {
   window.addEventListener('pagehide', () => drawer.close());
 
   // A wide page hides the drawer, and an open one would still block the page
-  matchMedia('(min-width: 941px)').addEventListener('change', () => {
+  matchMedia(WIDE).addEventListener('change', () => {
     drawer.close();
   });
 }

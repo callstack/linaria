@@ -1,5 +1,7 @@
 import { css } from '@linaria/core';
 
+import { NARROW } from '../theme/breakpoints';
+
 export const dialog = css`
   background: var(--sheet);
   border: 1px solid var(--line);
@@ -19,7 +21,7 @@ export const dialog = css`
   }
 
   /* The keyboard of a phone takes the lower half of the screen */
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     margin-top: 20px;
     max-height: calc(100dvh - 40px);
   }

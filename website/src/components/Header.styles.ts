@@ -1,5 +1,7 @@
 import { css } from '@linaria/core';
 
+import { NARROW, WIDE } from '../theme/breakpoints';
+
 export const top = css`
   align-items: center;
   border-bottom: 1px solid var(--line);
@@ -7,7 +9,7 @@ export const top = css`
   gap: 36px;
   padding: 22px 0;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     gap: 20px;
   }
 
@@ -44,7 +46,7 @@ export const nav = css`
     color: var(--accent);
   }
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     a + a {
       display: none;
     }
@@ -53,7 +55,7 @@ export const nav = css`
 
 /** On a page with a menu a narrow header has the menu instead of the links. */
 export const navBesideMenu = css`
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     display: none;
   }
 `;
@@ -64,7 +66,7 @@ export const tools = css`
   gap: 14px;
   margin-left: auto;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     gap: 8px;
   }
 `;
@@ -96,7 +98,7 @@ export const search = css`
   }
 
   /* A narrow header has only the word "Search" */
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     padding: 6px 10px;
 
     kbd,
@@ -114,7 +116,7 @@ export const release = css`
   color: var(--muted);
   font: 500 12px var(--mono);
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     display: none;
   }
 `;
@@ -147,7 +149,7 @@ export const menu = css`
     padding: 6px 8px;
   }
 
-  @media (min-width: 941px) {
+  @media ${WIDE} {
     display: none;
   }
 `;

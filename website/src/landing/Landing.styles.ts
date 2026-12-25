@@ -1,5 +1,6 @@
 import { css } from '@linaria/core';
 
+import { NARROW } from '../theme/breakpoints';
 import { ORNAMENT_OPACITY } from '../theme/palette.js';
 
 /**
@@ -24,7 +25,7 @@ export const ornament = css`
   top: 71px;
   width: 600px;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     display: none;
   }
 
@@ -41,7 +42,7 @@ export const hero = css`
   padding: 78px 0 104px;
   position: relative;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     grid-template-columns: minmax(0, 1fr);
   }
 `;
@@ -181,7 +182,7 @@ export const points = css`
   list-style: none;
   row-gap: 36px;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     grid-template-columns: 1fr 1fr;
   }
 
@@ -229,7 +230,7 @@ export const cards = css`
   gap: 24px;
   grid-template-columns: 1fr 1fr;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     grid-template-columns: 1fr;
   }
 `;

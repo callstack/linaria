@@ -1,5 +1,7 @@
 import { css } from '@linaria/core';
 
+import { NARROW } from './breakpoints';
+
 export const base = css`
   :global() {
     * {
@@ -53,7 +55,7 @@ export const wrap = css`
   max-width: 1200px;
   padding: 0 36px;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     padding: 0 20px;
   }
 `;

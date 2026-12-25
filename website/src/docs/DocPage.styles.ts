@@ -1,12 +1,14 @@
 import { css } from '@linaria/core';
 
+import { NARROW, WIDE } from '../theme/breakpoints';
+
 export const docs = css`
   display: grid;
   gap: clamp(28px, 4.4vw, 56px);
   grid-template-columns: 220px minmax(0, 1fr) 200px;
   padding: 28px 0 88px;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     grid-template-columns: minmax(0, 1fr);
     padding-bottom: 56px;
   }
@@ -30,7 +32,7 @@ export const side = css`
   position: sticky;
   top: 24px;
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     display: none;
   }
 `;
@@ -187,7 +189,7 @@ export const aside = css`
     outline-offset: -2px;
   }
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     max-height: none;
     padding-bottom: 0;
     position: static;
@@ -208,7 +210,7 @@ export const toc = css`
     color: var(--ink);
   }
 
-  @media (max-width: 940px) {
+  @media ${NARROW} {
     display: none;
   }
 `;
@@ -230,7 +232,7 @@ export const drawer = css`
   position: static;
   width: 100%;
 
-  @media (min-width: 941px) {
+  @media ${WIDE} {
     display: none;
   }
 
