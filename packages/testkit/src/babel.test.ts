@@ -2602,6 +2602,106 @@ describe('strategy shaker', () => {
     expect(metadata).toMatchSnapshot();
   });
 
+  it('keeps a component defined inside the styled call', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+        import React from 'react';
+        import { styled } from '@linaria/react';
+        import { Icon } from './icon';
+
+        export const Arrow = styled(({ kind, ...rest }) => <Icon {...rest} />)\`
+          color: ${'${(props) => props.color}'};
+        \`;
+
+        export const Named = styled(function Tree({ depth, ...rest }) {
+          return <div {...rest}>{depth > 0 && <Tree depth={depth - 1} />}</div>;
+        })\`
+          color: red;
+        \`;
+        `,
+      [evaluator, {}, 'jsx']
+    );
+
+    expect(code).toMatchSnapshot();
+    expect(metadata).toMatchSnapshot();
+  });
+
+  it('should not eval a component defined inside the styled call', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+        import React from 'react';
+        import { styled } from '@linaria/react';
+        import { Icon } from './__fixtures__/browser-only-component';
+
+        const colors = { text: 'red' };
+
+        export const Title = styled((props) => React.createElement(Icon, props))\`
+          color: ${'${colors.text}'};
+        \`;
+        `,
+      [evaluator, { eval: { strategy: 'execute' } }, 'jsx'],
+      undefined,
+      emitter
+    );
+
+    expect(code).toMatchSnapshot();
+    expect(metadata).toMatchSnapshot();
+    expect(onEntrypointEvent).not.toHaveBeenCalledWith(
+      expect.any(Number),
+      expect.any(Number),
+      expect.objectContaining({
+        filename: resolve(
+          __dirname,
+          './__fixtures__/browser-only-component.js'
+        ),
+      })
+    );
+  });
+
+  it('handles wrapping a styled component that wraps an inline component', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+        import React from 'react';
+        import { styled } from '@linaria/react';
+
+        const Title = styled((props) => <h1 {...props} />)\`
+          color: red;
+        \`;
+
+        export const LargeTitle = styled(Title)\`
+          font-size: 24px;
+        \`;
+
+        export const Page = styled.div\`
+          ${'${Title}'} {
+            color: blue;
+          }
+        \`;
+        `,
+      [evaluator, {}, 'jsx']
+    );
+
+    expect(code).toMatchSnapshot();
+    expect(metadata).toMatchSnapshot();
+  });
+
+  it('compiles atomic styled with an inline component', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+        import React from 'react';
+        import { styled } from '@linaria/atomic';
+
+        export const Title = styled((props) => <h1 {...props} />)\`
+          color: red;
+        \`;
+        `,
+      [evaluator, {}, 'jsx']
+    );
+
+    expect(code).toMatchSnapshot();
+    expect(metadata).toMatchSnapshot();
+  });
+
   it('handles escapes properly', async () => {
     const { code, metadata } = await transformFile(
       resolve(__dirname, './__fixtures__/escape-character.js'),
