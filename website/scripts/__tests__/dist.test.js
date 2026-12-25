@@ -169,6 +169,12 @@ test('every page has the search dialog, closed', () => {
   }
 });
 
+test('the key hint is left to the script, which knows the platform', () => {
+  for (const file of htmlFilesUnder('.')) {
+    assert.match(read(file), /<kbd><\/kbd>/, file);
+  }
+});
+
 test('sitemap and llms.txt cover every page', () => {
   const addresses = read('sitemap.xml').match(/<loc>/g) ?? [];
   assert.equal(addresses.length, DOC_PATHS.length + 1); // and the landing page

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { keyHint, search } from '../../src/client/search-core.js';
+import { isSearchKey, keyHint, search } from '../../src/client/search-core.js';
 import { buildSearchIndex } from '../search-index.js';
 
 const entries = [
@@ -47,6 +47,25 @@ test('dashes and underscores alone are not words', () => {
   for (const query of ['-', '--', '_', '- _'])
     assert.deepEqual(search(flags, query), []);
   assert.equal(search(flags, '--f').length, 1);
+});
+
+test('a flag is found by its name, with its dashes and without them', () => {
+  const flags = [
+    {
+      url: '/docs/cli/',
+      page: 'CLI',
+      heading: 'CLI',
+      text: 'Pass --config-file to name the file.',
+    },
+  ];
+  for (const query of ['config-file', '--config', '--config-file', '-config']) {
+    const [hit] = search(flags, query);
+    assert.equal(hit?.url, '/docs/cli/', query);
+    assert.match(hit.excerpt, /--config-file/);
+  }
+  for (const query of ['-', '--', 'file-']) {
+    assert.deepEqual(search(flags, query), [], query);
+  }
 });
 
 test('the excerpt shows the match and stays short', () => {
@@ -105,6 +124,33 @@ test('a page beats a heading, a heading beats text, a tie keeps the order', () =
 test('there are at most eight hits', () => {
   const many = Array.from({ length: 20 }, () => entries[0]);
   assert.equal(search(many, 'basics').length, 8);
+});
+
+test('the search opens with the key K of any layout', () => {
+  /** @param {object} event */
+  const opens = (event) =>
+    isSearchKey({
+      key: 'k',
+      code: 'KeyK',
+      metaKey: false,
+      ctrlKey: true,
+      altKey: false,
+      shiftKey: false,
+      ...event,
+    });
+  assert.ok(opens({}));
+  assert.ok(opens({ ctrlKey: false, metaKey: true }));
+  assert.ok(opens({ key: 'K' })); // with Caps Lock
+  assert.ok(opens({ code: 'KeyV' })); // Dvorak
+  assert.ok(opens({ key: 'л' }));
+  // The key at the place of K has another Latin letter on Dvorak
+  assert.ok(!opens({ key: 't' }));
+  assert.ok(!opens({ key: 'д', code: 'KeyL' }));
+  assert.ok(!opens({ ctrlKey: false }));
+  assert.ok(!opens({ altKey: true }));
+  assert.ok(!opens({ shiftKey: true }));
+  // Autofill sends key events without a key
+  assert.ok(!opens({ key: undefined, code: undefined }));
 });
 
 test('the key hint is that of the platform', () => {

@@ -3,7 +3,7 @@
 // is `aria-activedescendant` of the field. Every hit is a link.
 import type { SearchEntry, SearchHit } from '../types';
 
-import { keyHint, search } from './search-core.js';
+import { isSearchKey, keyHint, search } from './search-core.js';
 
 const dialog = document.querySelector<HTMLDialogElement>('[data-search]');
 const field = dialog?.querySelector('input');
@@ -69,9 +69,10 @@ if (dialog && field && list && status) {
 
     if (failed) {
       status.textContent = 'Search did not load. Close it and try again.';
+    } else if (field.value.trim() === '' || options.length > 0) {
+      status.textContent = '';
     } else {
-      const nothing = index && field.value.trim() && options.length === 0;
-      status.textContent = nothing ? 'No results' : '';
+      status.textContent = index ? 'No results' : 'Loading…';
     }
   };
 
@@ -118,14 +119,13 @@ if (dialog && field && list && status) {
   }
 
   document.addEventListener('keydown', (event) => {
-    const { key, metaKey, ctrlKey, altKey, shiftKey } = event;
-    const command = metaKey || ctrlKey;
+    const { key, metaKey, ctrlKey, altKey } = event;
     const inField = (event.target as Element).closest(
       'input, textarea, select, [contenteditable]'
     );
     if (
-      (key.toLowerCase() === 'k' && command && !altKey && !shiftKey) ||
-      (key === '/' && !command && !altKey && !inField)
+      isSearchKey(event) ||
+      (key === '/' && !(metaKey || ctrlKey || altKey || inField))
     ) {
       event.preventDefault();
       open();
@@ -146,6 +146,10 @@ if (dialog && field && list && status) {
       options[selected].click();
     }
   });
+
+  // A press on a hit would take the focus, and with it the arrow keys and the
+  // typing, out of the field. After a click with a key the dialog stays open.
+  list.addEventListener('mousedown', (event) => event.preventDefault());
 
   // A hit on this page loads nothing: the dialog has to go, and the browser
   // scrolls to the heading after that. A click with a key opens another tab.

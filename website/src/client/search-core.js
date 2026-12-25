@@ -11,8 +11,8 @@ const EXCERPT_LENGTH = 160;
 /** How much of the text the excerpt shows before the match, at most. */
 const EXCERPT_LEAD = 60;
 
-// Letters, digits, `-` and `_`, with at least one letter or digit
-const WORD = /[-_]*[\p{L}\p{N}][\p{L}\p{N}_-]*/gu;
+// It begins with a letter or a digit, so that a flag is found by its name
+const WORD = /[\p{L}\p{N}][\p{L}\p{N}_-]*/gu;
 
 /** @param {string} text */
 const wordsOf = (text) =>
@@ -91,6 +91,27 @@ export const search = (entries, query, limit = 8) => {
     .sort((a, b) => b.score - a.score)
     .slice(0, limit)
     .map(({ hit }) => hit);
+};
+
+/**
+ * Whether a key press is the shortcut of the search, Command or Control with K.
+ * A layout without Latin letters gives another letter for that key, and only
+ * then its place on the keyboard decides: on Dvorak that place is T.
+ *
+ * @param {{ key?: string, code?: string, metaKey: boolean, ctrlKey: boolean, altKey: boolean, shiftKey: boolean }} event
+ */
+export const isSearchKey = ({
+  key = '',
+  code,
+  metaKey,
+  ctrlKey,
+  altKey,
+  shiftKey,
+}) => {
+  const isK =
+    key.toLowerCase() === 'k' ||
+    (code === 'KeyK' && !/^\p{Script=Latin}$/u.test(key));
+  return isK && (metaKey || ctrlKey) && !altKey && !shiftKey;
 };
 
 /**

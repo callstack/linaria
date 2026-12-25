@@ -87,6 +87,10 @@ export const search = css`
     padding: 2px 6px;
   }
 
+  kbd:empty {
+    display: none;
+  }
+
   &:hover {
     border-color: var(--muted);
   }

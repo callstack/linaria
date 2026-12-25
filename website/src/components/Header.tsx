@@ -49,7 +49,8 @@ export const Header = ({ version, current, menuId }: Props) => (
           <span>
             Search<span> docs</span>
           </span>
-          <kbd>⌘K</kbd>
+          {/* client/search.ts writes the keys of the platform into it */}
+          <kbd />
         </button>
         <span className={release}>v{version}</span>
         <button
