@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 import { docPath } from '../docs-manifest.js';
-import { resolveLink } from '../links.js';
+import { resolveImage, resolveLink } from '../links.js';
 
 const index = {
   ids: (file) =>
@@ -12,7 +12,13 @@ const index = {
       '../README.md': ['setup'],
     })[file] ?? [],
   exists: (path) =>
-    ['README.md', 'examples/vite', 'docs/BASICS.md'].includes(path),
+    [
+      'README.md',
+      'examples/vite',
+      'docs/BASICS.md',
+      'packages/core/src/css.ts',
+      'website/assets/logo.svg',
+    ].includes(path),
   isDirectory: (path) => path === 'examples/vite',
 };
 const ok = (href, from = 'CONFIGURATION.md') =>
@@ -74,4 +80,43 @@ test('an empty link and a path out of the repository are errors', () => {
   assert.ok(bad(''));
   assert.ok(bad('#'));
   assert.ok(bad('../../README.md'));
+});
+
+test('a line of a file that is not Markdown is a target', () => {
+  const file = 'https://github.com/callstack/linaria/blob/master/packages/core';
+  assert.equal(ok('../packages/core/src/css.ts#L10'), `${file}/src/css.ts#L10`);
+  assert.equal(
+    ok('../packages/core/src/css.ts#L10-L12'),
+    `${file}/src/css.ts#L10-L12`
+  );
+  assert.ok(bad('../packages/core/src/css.ts#nope'));
+  assert.ok(bad('../packages/core/src/nope.ts#L10'));
+  assert.ok(bad('../README.md#L10'));
+  assert.ok(bad('../examples/vite#L10'));
+});
+
+test('an image of the repository is loaded from GitHub', () => {
+  /** @param {string} href */
+  const image = (href) => resolveImage(href, index);
+  const src =
+    'https://raw.githubusercontent.com/callstack/linaria/master/website/assets/logo.svg';
+  assert.deepEqual(image('../website/assets/logo.svg'), { href: src });
+  assert.deepEqual(image('/website/assets/logo.svg'), { href: src });
+  assert.deepEqual(image('https://example.com/a.png'), {
+    href: 'https://example.com/a.png',
+  });
+  assert.deepEqual(image('./pic.png'), {
+    error: 'there is no docs/pic.png in the repository',
+  });
+  for (const href of [
+    '',
+    '#logo',
+    '../examples/vite',
+    '../../logo.svg',
+    '//example.com/a.png',
+    'data:image/png;base64,AAAA',
+    'mailto:a@example.com',
+  ]) {
+    assert.ok(image(href).error, href);
+  }
 });

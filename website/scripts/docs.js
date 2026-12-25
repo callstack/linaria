@@ -4,13 +4,15 @@ import { join } from 'node:path';
 import { lexer } from 'marked';
 
 import { DOC_GROUPS, docPath } from './docs-manifest.js';
-import { resolveLink } from './links.js';
+import { resolveImage, resolveLink } from './links.js';
 import { renderMarkdown, textOf } from './markdown.js';
 import { DOCS_DIR, REPO_ROOT } from './site.js';
 
 /** @typedef {import('../src/types').Doc} Doc */
 
 const DESCRIPTION_LENGTH = 160;
+/** How much of raw HTML a problem quotes, at most. */
+const QUOTE_LENGTH = 60;
 
 /**
  * @param {string} docsDir
@@ -39,6 +41,12 @@ const createIndex = (docsDir) => {
     isDirectory: (repoPath) =>
       statSync(join(REPO_ROOT, repoPath)).isDirectory(),
   };
+};
+
+/** @param {string} html */
+const quote = (html) => {
+  const line = html.replace(/\s+/g, ' ');
+  return line.length > QUOTE_LENGTH ? `${line.slice(0, QUOTE_LENGTH)}…` : line;
 };
 
 /**
@@ -89,14 +97,26 @@ export const loadDocs = async (docsDir = DOCS_DIR) => {
       return [];
     }
     const source = readFileSync(join(docsDir, file), 'utf8');
+    /**
+     * @param {string} href
+     * @param {ReturnType<typeof resolveLink>} result
+     */
+    const hrefOf = (href, result) => {
+      if ('error' in result) {
+        problems.push(`${file}: ${href}: ${result.error}`);
+        return href;
+      }
+      return result.href;
+    };
     const rendered = renderMarkdown(source, {
-      resolveLink: (href) => {
-        const link = resolveLink(href, file, index);
-        if ('error' in link) {
-          problems.push(`${file}: ${href}: ${link.error}`);
-          return href;
-        }
-        return link.href;
+      resolveLink: (href) => hrefOf(href, resolveLink(href, file, index)),
+      resolveImage: (href) => hrefOf(href, resolveImage(href, index)),
+      onRawHtml: (html) => {
+        problems.push(
+          `${file}: ${quote(
+            html
+          )}: raw HTML is not supported by the site; write it in Markdown`
+        );
       },
     });
     if (rendered.title === '') {

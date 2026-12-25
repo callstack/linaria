@@ -71,16 +71,34 @@ const rawTextOf = (tokens) =>
 /** @param {Token[]} tokens */
 export const textOf = (tokens) => rawTextOf(tokens).replace(/\s+/g, ' ').trim();
 
+/** @param {string} html */
+const isComment = (html) => html.replace(/<!--.*?-->/gs, '').trim() === '';
+
+/**
+ * What a document leaves to its reader: `resolveLink` and `resolveImage` give
+ * the address to write, `onRawHtml` hears of every piece of HTML that is not a
+ * comment.
+ *
+ * @typedef {object} Options
+ * @property {(href: string) => string} [resolveLink]
+ * @property {(href: string) => string} [resolveImage]
+ * @property {(html: string) => void} [onRawHtml]
+ */
+
 /**
  * Renders a document of `docs/`. Its first heading is the title and is not a
  * part of `html`. Every later `#` heading goes one level down, and so does
- * what is under it.
+ * what is under it. Raw HTML is left out: GitHub cleans it before it shows it,
+ * and the site would publish it as it is.
  *
  * @param {string} source
- * @param {{ resolveLink?: (href: string) => string }} [options]
+ * @param {Options} [options]
  * @returns {Rendered}
  */
-export const renderMarkdown = (source, { resolveLink } = {}) => {
+export const renderMarkdown = (
+  source,
+  { resolveLink, resolveImage, onRawHtml } = {}
+) => {
   const slugger = new GithubSlugger();
   /** @type {{ id: string, text: string } | undefined} */
   let title;
@@ -92,7 +110,7 @@ export const renderMarkdown = (source, { resolveLink } = {}) => {
     gfm: true,
     renderer: {
       code({ text, lang }) {
-        const language = lang?.trim().split(/\s+/)[0];
+        const language = lang?.trim().split(/\s+/)[0].toLowerCase();
         // It may scroll sideways, and the keyboard scrolls what has the focus
         return `<pre tabindex="0"><code>${highlight(
           text,
@@ -108,11 +126,14 @@ export const renderMarkdown = (source, { resolveLink } = {}) => {
         const content = this.parser.parseInline(token.tokens);
         return `<h${depth} id="${id}">${content}</h${depth}>\n`;
       },
+      html() {
+        return '';
+      },
       table(token) {
         // The box scrolls a wide table: a table that did so itself would lose
         // its meaning to screen readers
         const table = Renderer.prototype.table.call(this, token);
-        return `<div tabindex="0">${table}</div>\n`;
+        return `<div tabindex="0" role="region" aria-label="Table">${table}</div>\n`;
       },
     },
   });
@@ -122,6 +143,13 @@ export const renderMarkdown = (source, { resolveLink } = {}) => {
     if (token.type === 'link' && resolveLink) {
       // eslint-disable-next-line no-param-reassign -- marked's way to change a token
       token.href = resolveLink(token.href);
+    }
+    if (token.type === 'image' && resolveImage) {
+      // eslint-disable-next-line no-param-reassign -- as above
+      token.href = resolveImage(token.href);
+    }
+    if (token.type === 'html' && !isComment(token.raw)) {
+      onRawHtml?.(token.raw.trim());
     }
     if (token.type !== 'heading') {
       return;

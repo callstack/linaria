@@ -64,3 +64,35 @@ test('a document without a heading is a problem', async (t) => {
     return true;
   });
 });
+
+test('images that lead nowhere and raw HTML are problems', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'linaria-docs-'));
+  t.after(() => rm(dir, { recursive: true, force: true }));
+  await writeFile(
+    join(dir, 'BASICS.md'),
+    [
+      '# Basics',
+      '![no](./pic.png)',
+      '![yes](../website/assets/linaria-logo.svg)',
+      '<!-- a note -->',
+      `<div\n  class="a" title="${'long '.repeat(40)}">`,
+      '```html\n<p>\n```',
+    ].join('\n\n')
+  );
+
+  await assert.rejects(loadDocs(dir), ({ message }) => {
+    const lines = message
+      .split('\n')
+      .filter((line) => line.startsWith('BASICS.md: '));
+    assert.equal(lines.length, 2, message);
+    assert.equal(
+      lines[0],
+      'BASICS.md: ./pic.png: there is no docs/pic.png in the repository'
+    );
+    assert.match(
+      lines[1],
+      /^BASICS\.md: <div class="a" title="long .{0,60}…: raw HTML is not supported by the site; write it in Markdown$/
+    );
+    return true;
+  });
+});

@@ -42,6 +42,67 @@ test('a fence without a known language is plain escaped text', () => {
   }
 });
 
+test('the language of a fence is read in any case', () => {
+  const upper = renderMarkdown('# T\n\n```JS\nconst a = 1;\n```').html;
+  const lower = renderMarkdown('# T\n\n```js\nconst a = 1;\n```').html;
+  assert.match(lower, /--code-token-keyword/);
+  assert.equal(upper, lower);
+});
+
+test('the address of an image goes through resolveImage', () => {
+  const { html } = renderMarkdown(
+    '# T\n\n![a](./a.png)\n\n| b |\n| - |\n| ![b](./b.png) |',
+    {
+      resolveImage: (href) => `https://example.com/${href.slice(2)}`,
+      resolveLink: () => assert.fail('an image is not a link'),
+    }
+  );
+  assert.match(html, /<img src="https:\/\/example\.com\/a\.png" alt="a">/);
+  assert.match(html, /<img src="https:\/\/example\.com\/b\.png" alt="b">/);
+});
+
+test('raw HTML is reported and never written to the page', () => {
+  /** @param {string} source */
+  const render = (source) => {
+    /** @type {string[]} */
+    const found = [];
+    const { html } = renderMarkdown(`# T\n\n${source}`, {
+      onRawHtml: (raw) => found.push(raw),
+    });
+    return { found, html };
+  };
+
+  const block = render('<img src=x onerror=alert(1)>');
+  assert.deepEqual(block.found, ['<img src=x onerror=alert(1)>']);
+  assert.doesNotMatch(block.html, /<img/);
+
+  const inline = render('Some <b onclick="x()">text</b>.');
+  assert.deepEqual(inline.found, ['<b onclick="x()">', '</b>']);
+  assert.equal(inline.html.trim(), '<p>Some text.</p>');
+
+  const afterComment = render('<!-- a --> <i>b</i>');
+  assert.equal(afterComment.found.length, 1);
+  assert.doesNotMatch(afterComment.html, /<i>/);
+});
+
+test('an HTML comment is left out without a report', () => {
+  const { html } = renderMarkdown(
+    '# T\n\n<!-- a\nnote -->\n\nSome <!-- inline --> text.',
+    { onRawHtml: (raw) => assert.fail(raw) }
+  );
+  assert.equal(html.trim(), '<p>Some  text.</p>');
+});
+
+test('HTML in code stays code', () => {
+  const { html } = renderMarkdown(
+    '# T\n\n```html\n<b onclick="x()">a</b>\n```\n\n`<i>`',
+    { onRawHtml: (raw) => assert.fail(raw) }
+  );
+  assert.match(html, /&#x3C;|&lt;/);
+  assert.match(html, /<code>&lt;i&gt;<\/code>/);
+  assert.doesNotMatch(html, /<b\b|<i>/);
+});
+
 test('tables, links and sections', () => {
   const doc = renderMarkdown(
     '# T\n\nIntro.\n\n## Usage\n\n[x](./BASICS.md#a)\n\n| a | b |\n| - | - |\n| 1 | 2 |',
@@ -145,7 +206,10 @@ test('what scrolls sideways takes the focus of the keyboard', () => {
     '# T\n\n```js\na;\n```\n\n| a |\n| - |\n| 1 |'
   );
   assert.match(html, /<pre tabindex="0"><code>/);
-  assert.match(html, /<div tabindex="0"><table>.*<\/table>\s*<\/div>/s);
+  assert.match(
+    html,
+    /<div tabindex="0" role="region" aria-label="Table"><table>.*<\/table>\s*<\/div>/s
+  );
 });
 
 test('an empty match of the marks is skipped', () => {
