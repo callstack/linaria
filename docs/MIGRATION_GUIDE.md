@@ -1,8 +1,8 @@
 # Migration Guide
 
-# 8.x from 7.x
+## 8.x from 7.x
 
-## For Users
+### For Users
 
 Linaria 8 updates the WyW toolchain (`@wyw-in-js/*`) to 2.x stable releases. This is a major release because WyW 2 changes the build-time evaluation pipeline and raises the minimum Node.js version.
 
@@ -24,13 +24,13 @@ module.exports = {
 };
 ```
 
-## For Custom Processor Developers
+### For Custom Processor Developers
 
 Linaria processors now expose WyW 2 static evaluation semantics. Custom processors that integrate with WyW's static-first path should implement the optional static processor contract in `@wyw-in-js/processor-utils`; unresolved values can still fall back to the evaluator in `hybrid` mode.
 
-# 7.x from 6.x
+## 7.x from 6.x
 
-## For Users
+### For Users
 
 Linaria 7 updates the WyW toolchain (`@wyw-in-js/*`) to `^1.0.0` (stable). This affects build-time evaluation (CSS extraction) and can surface previously hidden issues in evaluated modules.
 
@@ -40,15 +40,15 @@ Linaria 7 updates the WyW toolchain (`@wyw-in-js/*`) to `^1.0.0` (stable). This 
 - If you import JSON from code that is evaluated by WyW, add `.json` to `extensions` and ensure `.json` is ignored by evaluation rules (so it's parsed as JSON, not by Babel).
 - Rollup users on WyW 1.0.6: WyW serializes `transform()` by default; if you hit Rollup "Unexpected early exit" (unresolved plugin promises), try `serializeTransform: false` in the WyW Rollup plugin config.
 
-# 6.x from 5.x, 4.x, 3.x
+## 6.x from 5.x, 4.x, 3.x
 
-## For Users
+### For Users
 
 The main breaking change is that all tooling has been moved from the `@linaria` scope to the `@wyw-in-js` scope. This means that you will need to update your dependencies as follows:
 
 | Old | New
 | --- | ---
-|@linaria/babel-preset | @wyw-in-js/babel-preset
+|@linaria/babel-preset | @wyw-in-js/babel-preset (deprecated; use the plugin of your bundler)
 |@linaria/cli | @wyw-in-js/cli
 |@linaria/esbuild | @wyw-in-js/esbuild
 |@linaria/rollup | @wyw-in-js/rollup
@@ -61,7 +61,7 @@ There is no longer a need to install `@linaria/shaker` as it is now part of `@wy
 
 The configuration file has been renamed from `linaria.config.js` (`linariarc`) to `wyw-in-js.config.js` (`.wyw-in-jsrc`).
 
-## For Custom Processor Developers
+### For Custom Processor Developers
 
 Base classes for processors and most helpers have been moved to `@wyw-in-js/processor-utils`.
 
@@ -73,11 +73,11 @@ All APIs that had `linaria` in their names have been renamed:
 
 For additional information, please visit the [wyw-in-js.dev](https://wyw-in-js.dev).
 
-# 4.x, 3.x from 2.x
+## 4.x, 3.x from 2.x
 
 This release was mostly a refactor to [split into more packages](https://github.com/callstack/linaria/pull/687/).
 
-## Breaking changes
+### Breaking changes
 
 All these package imports in code need to be updated:
 
@@ -98,11 +98,11 @@ The Babel preset moved from `linaria/babel` to `@linaria/babel-preset` but has t
 
 In package.json import all the new packages you use.
 
-# 2.x from 1.x
+## 2.x from 1.x
 
-## Breaking changes
+### Breaking changes
 
-### `Core-js` dependency removal and _theoretical_ drop compatibility for `node` below `10`
+#### `Core-js` dependency removal and _theoretical_ drop compatibility for `node` below `10`
 
 In [#569](https://github.com/callstack/linaria/pull/569) We removed `core-js` dependency.
 
@@ -112,7 +112,7 @@ We set babel preset that makes all non-browser dependencies compatible with `nod
 
 After that you should be able to solve issues with `core-js` dependency in your project, because it will no longer collide with version used by Linaria.
 
-### The default [evaluation strategy](./HOW_IT_WORKS.md#evaluators) has been changed to `shaker` 
+#### The default [evaluation strategy](./HOW_IT_WORKS.md#evaluators) has been changed to `shaker` 
 
 It should not affect existed code since the new strategy is more powerful, but you can always switch to the old one by adding the next `rules` section to your Linaria-config:
 ```js

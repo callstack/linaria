@@ -10,6 +10,6 @@ Zero-runtime CSS in JS library.
 
 ## Setup
 
-Please check the Linaria [linting documentation](https://github.com/callstack/linaria/blob/master/docs/LINTING.md) for setup instructions.
+Please check the Linaria [linting documentation](https://linaria.dev/docs/linting/) for setup instructions.
 
 ### 📖 Please refer to the [GitHub](https://github.com/callstack/linaria#readme) for full documentation.

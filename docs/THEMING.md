@@ -30,7 +30,7 @@ const Button = styled.button`
 `;
 ```
 
-CSS custom properties are [not supported in some browsers such as IE](http://caniuse.com/#feat=css-variables), so if you need to support those browsers, this is not a viable approach.
+CSS custom properties are [not supported in some browsers such as IE](https://caniuse.com/css-variables), so if you need to support those browsers, this is not a viable approach.
 
 ## Class names
 
@@ -87,7 +87,7 @@ const Header = styled.h1`
 `;
 ```
 
-This approach works in all browsers, and is the best approach if you want to support older browsers without support for CSS custom properties.
+This approach doesn't need CSS custom properties, so you can use it if you have to support browsers without them.
 
 ## React Context
 
@@ -99,4 +99,4 @@ const Button = withTheme(styled.button`
 `);
 ```
 
-Note that this approach also uses CSS custom properties under the hood since function interpolations compile down to CSS custom properties. So the browser support is limited.
+Note that this approach also uses CSS custom properties under the hood since function interpolations compile down to CSS custom properties. So it has the same browser support as they do.

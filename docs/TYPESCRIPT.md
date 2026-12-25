@@ -38,19 +38,19 @@ const Button = styled.button<{ outline: boolean }>`
   border: 2px solid royalblue;
 `;
 
-const DangerButton = styled(Button)<{ label: string }>`
+const DangerButton = styled(Button)<{ textColor: string }>`
   background-color: ${(props) => props.outline ? 'transparent' : 'crimson'};
   border-color: crimson;
-  color: ${(props) => props.label};
+  color: ${(props) => props.textColor};
 `;
 
-// Both outline (from Button) and label (from DangerButton) are required
-<DangerButton outline={false} label="Delete" />;
+// Both outline (from Button) and textColor (from DangerButton) are required
+<DangerButton outline={false} textColor="white">Delete</DangerButton>;
 ```
 
 ## Wrapping Custom React Components
 
-The component being wrapped must accept `className` as an optional prop, otherwise TypeScript will error:
+The component being wrapped must accept a `className` prop of type `string`, otherwise TypeScript will error:
 
 ```typescript
 // ✅ Component accepts className
@@ -107,64 +107,6 @@ const StyledGrid = styled(Grid)`
 // @ts-expect-error
 <StyledGrid spacing={8} />;             // ✅ correctly rejected
 ```
-
-## Higher-Order Functions
-
-When wrapping styled components in a higher-order function, constrain the generic to ensure the component accepts `className`:
-
-```typescript
-interface BaseProps {
-  className?: string;
-  style?: React.CSSProperties;
-}
-
-const withFlexColumn = <TProps extends BaseProps>(Cmp: React.FC<TProps>) =>
-  styled(Cmp)`
-    display: flex;
-    flex-direction: column;
-  `;
-
-interface CardProps extends BaseProps {
-  title: string;
-}
-
-const Card: React.FC<CardProps> = (props) => <div {...props} />;
-const FlexCard = withFlexColumn(Card);
-
-<FlexCard title="Hello" />;  // title prop is preserved and required
-```
-
-You can compose multiple wrappers. Each wrapper injects its own props by including them in the generic constraint, then casting the component argument so inference doesn't fight the `styled` overloads:
-
-```typescript
-const withSpacing = <Props extends { className?: string; style?: React.CSSProperties; gap: number }>(
-  Component: React.FC<Props>
-) =>
-  styled(Component as React.FC<Props>)`
-    gap: ${(props) => (props as any).gap}px;
-  `;
-
-const withWidth = <Props extends { className?: string; style?: React.CSSProperties; fluid: boolean }>(
-  Component: React.FC<Props>
-) =>
-  styled(Component as React.FC<Props>)`
-    width: ${(props) => (props as any).fluid ? '100%' : 'auto'};
-  `;
-
-const Base: React.FC<{
-  label: string;
-  className?: string;
-  style?: React.CSSProperties;
-  gap: number;
-  fluid: boolean;
-}> = (props) => <div {...(props as any)} />;
-
-const Enhanced = withSpacing(withWidth(Base));
-
-<Enhanced label="Hello" gap={8} fluid />;  // all props available and type-safe
-```
-
-Whenever a wrapper uses dynamic values in template expressions, Linaria requires the component to have both `className` and `style` props. The injected props (`gap`, `fluid`) also need to live in the generic constraint rather than being intersected after the fact with `styled<Props & ...>(Component)` — that form hits a `styled` overload that expects a plain object, resolving the component to `never`.
 
 ## See Also
 

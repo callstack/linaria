@@ -37,13 +37,13 @@ export function Box({ size }) {
   return (
     <div
       className={box}
-      style={{ '--box-size': size }}
+      style={{ '--box-size': `${size}px` }}
     />
   );
 }
 ```
 
-The [browser support for CSS custom properties](http://caniuse.com/#feat=css-variables) is limited, and it's not polyfilled. Therefore it's not a viable approach if you need to support older browsers. Worth noting that custom properties cascade, so if you don't override the value for the current element, and a custom property with the same name exists for a parent element, it'll be used instead.
+CSS custom properties are [supported by all modern browsers](https://caniuse.com/css-variables), but they are not polyfilled, so this is not a viable approach if you need to support browsers without them. Worth noting that custom properties cascade, so if you don't override the value for the current element, and a custom property with the same name exists for a parent element, it'll be used instead.
 
 ## Data attributes
 
@@ -65,7 +65,7 @@ const box = css`
   }
 `
 
-export function Box({ color, valid }) {
+export function Box({ valid }) {
   return (
     <div
       className={box}
@@ -77,7 +77,7 @@ export function Box({ color, valid }) {
 
 ## `currentColor`
 
-For color values, browsers support a `currentColor` property which points to the text color of the element. It is well supported in all browsers.
+For color values, browsers support a `currentColor` keyword which refers to the text color of the element. It is well supported in all browsers.
 
 ```js
 import React from 'react';

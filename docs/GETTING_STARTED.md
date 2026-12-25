@@ -54,7 +54,7 @@ const header = css`
 
 You can use imported variables and functions for logic inside the CSS code. They will be evaluated at build time.
 
-If you're using [React](https://reactjs.org/), you can use the `styled` helper, which makes it easy to write React components with dynamic styles with a styled-component like syntax:
+If you're using [React](https://react.dev/), you can use the `styled` helper, which makes it easy to write React components with dynamic styles with a styled-component like syntax:
 
 ```js
 import { styled } from '@linaria/react';

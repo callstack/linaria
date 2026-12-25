@@ -59,7 +59,6 @@ Which at build time, is transformed into:
 
 ```ts
 import { cx } from '@linaria/core';
-import { css } from '@linaria/atomic';
 
 const atomicCss =
   'atm_background_abcd atm_width_efgh atm_height_ijkl atm_border_mnop';
@@ -67,7 +66,7 @@ const atomicCss =
 const blueBackground = 'atm_background_qrst atm_border_mnop';
 
 // In React:
-<div className={cx(atomicCss, blueBackground)} />; // <div class="atm_width_efgh atm_height_ijkl atm_border_mnop" atm_background_qrst />
+<div className={cx(atomicCss, blueBackground)} />; // <div class="atm_background_qrst atm_width_efgh atm_height_ijkl atm_border_mnop" />
 
 // In vanilla JS:
 const div = document.createElement('div');
@@ -79,7 +78,7 @@ document.body.appendChild(div);
 
 The format of these atoms is `atm_${propertySlug}_${valueSlug}` which lets us deduplicate based on the `propertySlug` part of the atom.
 
-As you can see in the above example, `atm_border_mnop` can be removed as it duplicated, and we see two atoms with the `background` property slug, and can remove one of them.
+As you can see in the above example, `atm_border_mnop` can be removed as it is duplicated, and we see two atoms with the `background` property slug, and can remove one of them.
 
 ### at-rules, pseudo classes and keyframes
 
@@ -129,7 +128,7 @@ const noPadding = css`
 `;
 
 const paddingTop = css`
-  padding-top: 5px:
+  padding-top: 5px;
 `;
 
 // In react:
@@ -138,10 +137,10 @@ const paddingTop = css`
 
 The result will be that the div has `padding-top: 5px;`, as that is higher priority than `padding: 0`.
 
-The way linaria achieves this is through property priorities. See [this blog post](https://weser.io/blog/the-shorthand-longhand-problem-in-atomic-css) for more details on the concept, and the problems it solves. The method used in linaria is to increase the specificity of the rules: see `@linaria/atomic`'s `propertyPriority` function for a list of longhand and shorthand properties supported by this. The basic rules are:
+The way linaria achieves this is through property priorities. See [this blog post](https://weser.io/blog/the-shorthand-longhand-problem-in-atomic-css) for more details on the concept, and the problems it solves. The method used in linaria is to increase the specificity of the rules: see [`propertyPriority.ts`](https://github.com/callstack/linaria/blob/master/packages/atomic/src/processors/helpers/propertyPriority.ts) in `@linaria/atomic` for a list of longhand and shorthand properties supported by this. The basic rules are:
 
 - Longhand properties have higher priority than shorthand properties
-- Declarations in @media rules (and any @-rule, such as @supports) have higher priority than those outside of them
+- A declaration in a @media rule (or another conditional @-rule, such as @supports) has higher priority than a declaration of the same property with the same selector outside of it
 
 ## Use cases
 
@@ -199,15 +198,15 @@ export default function BaseComponent({ overrideClass }) {
 }
 
 // OverrideComponent.js
-import { cx, css } from '@linaria/core';
+import { css } from '@linaria/core';
 import BaseComponent from './BaseComponent';
 
 const overrides = css`
   background: blue;
 `;
 
-function OverrideComponent({ overrideClass }) {
-  return <BaseComponent overrideClass={overrideClass} />;
+function OverrideComponent() {
+  return <BaseComponent overrideClass={overrides} />;
 }
 ```
 
@@ -215,7 +214,7 @@ The expectation would be that `background: blue` should be the result for `Overr
 
 ```ts
 // dist/BaseComponent.js
-import { cx, css } from '@linaria/core';
+import { cx } from '@linaria/core';
 const myClass = 'myClass';
 
 export default function BaseComponent({ overrideClass }) {
@@ -228,16 +227,15 @@ export default function BaseComponent({ overrideClass }) {
 }
 
 // dist/OverrideComponent.js
-import { cx, css } from '@linaria/core';
 import BaseComponent from './BaseComponent';
 
 const overrides = 'overrides';
 
-function OverrideComponent({ overrideClass }) {
-  return <BaseComponent overrideClass={overrideClass} />;
+function OverrideComponent() {
+  return <BaseComponent overrideClass={overrides} />;
 }
 
-// dist/BaseComponent.css
+// dist/OverrideComponent.css
 .overrides {
     background: blue;
 }
@@ -245,7 +243,7 @@ function OverrideComponent({ overrideClass }) {
 
 Since `.overrides` and `.myClass` have the same specificity, the ultimate result of which component has precedence depends on their ordering in the DOM. This may be stable, but for async components, it may produce race conditions in styling.
 
-With atomic styles, the precedence can be managed upon application – `cx` has the ability to look at the classes it is provided with, and filter duplicates. This means that there should never be rules with the same precedence applied to the same element.
+With atomic styles, the precedence can be managed upon application – `cx` has the ability to look at the classes it is provided with, and filter duplicates. This means that two atoms that set the same property under the same conditions are never applied to the same element.
 
 Note that this example uses React, but is not a unique problem to react – it applies to any files that deliver bundles split between different files, where the ordering (and ultimate winner in specificity) may be nondeterministic at runtime.
 

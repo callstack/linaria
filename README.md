@@ -9,7 +9,6 @@ Zero-runtime CSS in JS library.
 ---
 
 [![Build Status][build-badge]][build]
-[![Code Coverage][coverage-badge]][coverage]
 [![Version][version-badge]][package]
 [![MIT License][license-badge]][license]
 
@@ -17,7 +16,6 @@ Zero-runtime CSS in JS library.
 [![PRs Welcome][prs-welcome-badge]][prs-welcome]
 [![Chat][chat-badge]][chat]
 [![Code of Conduct][coc-badge]][coc]
-[![Greenkeeper][greenkeeper-badge]][greenkeeper]
 [![Sponsored by Callstack][callstack-badge]][callstack]
 
 [![tweet][tweet-badge]][tweet]
@@ -33,7 +31,7 @@ Zero-runtime CSS in JS library.
 - Optionally use any **CSS preprocessor** such as Sass or PostCSS
 - Supports **atomic styles** with `@linaria/atomic`
 
-**[Why use Linaria](/docs/BENEFITS.md)**
+**[Why use Linaria](https://linaria.dev/docs/benefits/)**
 
 **[Learn how Airbnb improved both developer experience and web performance with Linaria](https://medium.com/airbnb-engineering/airbnbs-trip-to-linaria-dc169230bd12)**
 
@@ -71,7 +69,7 @@ Linaria relies on WyW (`@wyw-in-js/*`) to evaluate your modules at build time an
 
 Linaria 8 requires Node.js `>=22.12.0` (aligned with the WyW 2 / Oxc dependency graph). WyW 2 defaults to `eval.strategy: "hybrid"`, so statically provable values are resolved before falling back to the evaluator for dynamic values.
 
-If your build depends on evaluator-only side effects or exact CSS rule order ties, review the Linaria 8 migration notes in [docs/MIGRATION_GUIDE.md](./docs/MIGRATION_GUIDE.md).
+If your build depends on evaluator-only side effects or exact CSS rule order ties, review the Linaria 8 migration notes in the [migration guide](https://linaria.dev/docs/migration-guide/).
 
 See https://wyw-in-js.dev/stability for practical guidance and common pitfalls.
 
@@ -101,7 +99,7 @@ const header = css`
 
 You can use imported variables and functions for logic inside the CSS code. They will be evaluated at build time.
 
-If you're using [React](https://reactjs.org/), you can use the `styled` helper, which makes it easy to write React components with dynamic styles with a styled-component like syntax:
+If you're using [React](https://react.dev/), you can use the `styled` helper, which makes it easy to write React components with dynamic styles with a styled-component like syntax:
 
 ```js
 import { styled } from '@linaria/react';
@@ -134,7 +132,7 @@ const Container = styled.div`
 
 Dynamic styles will be applied using CSS custom properties (aka CSS variables) and don't require any runtime.
 
-See [Basics](/docs/BASICS.md) for a detailed information about the syntax.
+See [Basics](https://linaria.dev/docs/basics/) for a detailed information about the syntax.
 
 ## Demo
 
@@ -142,21 +140,21 @@ See [Basics](/docs/BASICS.md) for a detailed information about the syntax.
 
 ## Documentation
 
-- [Basics](/docs/BASICS.md)
-- [API and usage](/docs/API.md)
-  - [Client APIs](/docs/API.md#client-apis)
-  - [Server APIs](/docs/API.md#server-apis)
-- [Configuration](/docs/CONFIGURATION.md)
-- [Dynamic styles with `css` tag](/docs/DYNAMIC_STYLES.md)
-- [Theming](/docs/THEMING.md)
-- [Critical CSS extraction](/docs/CRITICAL_CSS.md)
-- [Bundlers integration](/docs/BUNDLERS_INTEGRATION.md)
-  - [webpack](/docs/BUNDLERS_INTEGRATION.md#webpack)
-  - [Rollup](/docs/BUNDLERS_INTEGRATION.md#rollup)
-- [CLI](/docs/CLI.md)
-- [Linting](/docs/LINTING.md)
-- [How it works](/docs/HOW_IT_WORKS.md)
-- [Example](/website)
+- [Basics](https://linaria.dev/docs/basics/)
+- [API and usage](https://linaria.dev/docs/api/)
+  - [Client APIs](https://linaria.dev/docs/api/#client-apis)
+  - [Server APIs](https://linaria.dev/docs/api/#server-apis-linariaserver)
+- [Configuration](https://linaria.dev/docs/configuration/)
+- [Dynamic styles with `css` tag](https://linaria.dev/docs/dynamic-styles/)
+- [Theming](https://linaria.dev/docs/theming/)
+- [Critical CSS extraction](https://linaria.dev/docs/critical-css/)
+- [Bundlers integration](https://linaria.dev/docs/bundlers-integration/)
+  - [webpack](https://linaria.dev/docs/bundlers-integration/#webpack)
+  - [Rollup](https://linaria.dev/docs/bundlers-integration/#rollup)
+- [CLI](https://linaria.dev/docs/cli/)
+- [Linting](https://linaria.dev/docs/linting/)
+- [How it works](https://linaria.dev/docs/how-it-works/)
+- [Examples](/examples)
 
 ## Contributing
 
@@ -167,7 +165,7 @@ Take a look on [Contributing](CONTRIBUTING.md) docs to check how you can run Lin
 ## Trade-offs
 
 - No IE11 support when using dynamic styles in components with `styled`, since it uses CSS custom properties
-- Dynamic styles are not supported with `css` tag. See [Dynamic styles with `css` tag](/docs/DYNAMIC_STYLES.md) for alternative approaches.
+- Dynamic styles are not supported with `css` tag. See [Dynamic styles with `css` tag](https://linaria.dev/docs/dynamic-styles/) for alternative approaches.
 - Modules used in the CSS rules cannot have side-effects.
   For example:
 
@@ -184,7 +182,7 @@ Take a look on [Contributing](CONTRIBUTING.md) docs to check how you can run Lin
 
 ## Interoperability with other CSS-in-JS libraries
 
-Linaria can work together with other CSS-in-JS libraries out-of-the-box. However, if you want to use styled components from Linaria as selectors in `styled-components`/`emotion`, you need to use [@linaria/interop](/packages/interop/README.md)    
+Linaria can work together with other CSS-in-JS libraries out-of-the-box. However, if you want to use styled components from Linaria as selectors in `styled-components`/`emotion`, you need to use [@linaria/babel-plugin-interop](/packages/interop/README.md).
 
 ## Editor Plugins
 
@@ -193,10 +191,6 @@ Linaria can work together with other CSS-in-JS libraries out-of-the-box. However
 - Syntax Highlighting - [language-babel](https://marketplace.visualstudio.com/items?itemName=mgmcdermott.vscode-language-babel)
 - Autocompletion - [vscode-styled-components](https://marketplace.visualstudio.com/items?itemName=styled-components.vscode-styled-components)
 - Linting - [stylelint](https://marketplace.visualstudio.com/items?itemName=stylelint.vscode-stylelint)
-
-### Atom
-
-- Syntax Highlighting and Autocompletion - [language-babel](https://atom.io/packages/language-babel)
 
 ### Webstorm
 
@@ -209,9 +203,7 @@ Linaria can work together with other CSS-in-JS libraries out-of-the-box. However
 
 ## Recommended Libraries
 
-- [gatsby-plugin-linaria](https://github.com/cometkim/gatsby-plugin-linaria) – Gatsby plugin that sets up Babel and webpack configuration for Linaria.
 - [polished.js](https://polished.js.org/) - A lightweight toolset for writing styles in JavaScript.
-- [craco-linaria](https://github.com/jedmao/craco-linaria) - A [Craco](https://www.npmjs.com/package/@craco/craco) plugin that allows you to use Linaria [without ejecting](https://create-react-app.dev/docs/alternatives-to-ejecting) from a [CRA](https://create-react-app.dev/).
 
 ## Inspiration
 
@@ -413,10 +405,8 @@ This project follows the [all-contributors](https://github.com/kentcdodds/all-co
 
 <!-- badges -->
 
-[build-badge]: https://img.shields.io/circleci/project/github/callstack/linaria/master.svg?style=flat-square
-[build]: https://circleci.com/gh/callstack/linaria
-[coverage-badge]: https://img.shields.io/codecov/c/github/callstack/linaria.svg?style=flat-square
-[coverage]: https://codecov.io/github/callstack/linaria
+[build-badge]: https://img.shields.io/github/actions/workflow/status/callstack/linaria/check.yml?branch=master&style=flat-square
+[build]: https://github.com/callstack/linaria/actions/workflows/check.yml
 [version-badge]: https://img.shields.io/npm/v/linaria.svg?style=flat-square
 [package]: https://www.npmjs.com/package/linaria
 [license-badge]: https://img.shields.io/npm/l/linaria.svg?style=flat-square
@@ -430,7 +420,5 @@ This project follows the [all-contributors](https://github.com/kentcdodds/all-co
 [chat]: https://discord.gg/zwR2Cdh
 [tweet-badge]: https://img.shields.io/badge/tweet-%23linaria-blue.svg?style=flat-square&colorB=1DA1F2&logo=data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABgAAAAUCAYAAACXtf2DAAAAAXNSR0IArs4c6QAAAaRJREFUOBGtlM8rBGEYx3cWtRHJRaKcuMtBSitxkCQ3LtzkP9iUUu5ODspRHLhRLtq0FxeicEBC2cOivcge%2FMgan3fNM8bbzL4zm6c%2BPT%2Fe7%2FO8887svrFYBWbbtgWzsAt3sAcpqJFxxF1QV8oJFqFPFst5dLWQAT87oTgPB7DtziFRT1EA4yZolsFkhwjGYFRO8Op0KD8HVe7unoB6PRTBZG8IctAmG1xrHcfkQ2B55sfI%2ByGMXSBqV71xZ8CWdxBxN6ThFuECDEAL%2Bc9HIzDYumVZ966GZnX0SzCZvEqTbkaGywkyFE6hKAsBPhFQ18uPUqh2ggJ%2BUor%2F4M%2F%2FzOC8g6YzR1i%2F8g4vvSI%2ByD7FFNjexQrjHd8%2BnjABI3AU4Wl16TuF1qANGll81jsi5qu%2Bw6XIsCn4ijhU5FmCJpkV6BGNw410hfSf6JKBQ%2FUFxHGYBnWnmOwDwYQ%2BwzdHqO75HtiAMJfaC7ph32FSRJCENUhDHsLaJkL%2FX4wMF4%2BwA5bgAcrZE4sr0Cu9Jq9fxyrvBHWbNkMD5CEHWTjjT2m6r5D92jfmbbKJEWuMMAAAAABJRU5ErkJggg%3D%3D
 [tweet]: https://twitter.com/intent/tweet?text=Check%20out%20linaria!%20https://github.com/callstack/linaria%20%F0%9F%91%8D
-[greenkeeper-badge]: https://badges.greenkeeper.io/callstack/linaria.svg
-[greenkeeper]: https://greenkeeper.io/
 [callstack-badge]: https://callstack.com/images/callstack-badge.svg
 [callstack]: https://callstack.com/open-source/?utm_source=github.com&utm_medium=referral&utm_campaign=linaria&utm_term=readme
