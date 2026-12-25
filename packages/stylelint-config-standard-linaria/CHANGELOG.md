@@ -1,5 +1,11 @@
 # Change Log
 
+## 8.5.3
+
+### Patch Changes
+
+- @linaria/postcss-linaria@8.5.3
+
 ## 8.5.2
 
 ### Patch Changes
