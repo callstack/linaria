@@ -224,14 +224,26 @@ test('every hook that the client scripts look for is in the pages', () => {
   }
 });
 
-test('the icon and the social image that the pages name exist', () => {
+/**
+ * The size in the header of a PNG.
+ * @param {Buffer} png
+ */
+const sizeOf = (png) => [png.readUInt32BE(16), png.readUInt32BE(20)];
+
+test('the icons and the social image that the pages name exist', () => {
   for (const file of htmlFilesUnder('.')) {
     const html = read(file);
-    assert.match(html, /<link rel="icon"[^>]+href="\/favicon\.svg"/, file);
+    assert.match(
+      html,
+      /<link rel="icon" href="\/favicon\.ico" sizes="32x32"[^>]*>\s*<link rel="icon" href="\/favicon\.svg" type="image\/svg\+xml"[^>]*>\s*<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/,
+      file
+    );
     assert.match(html, /content="https:\/\/linaria\.dev\/og\.png"/, file);
   }
   assert.ok(exists('favicon.svg'));
-  const png = readFileSync(join(DIST, 'og.png'));
-  // The size in the header of the PNG
-  assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1200, 630]);
+  const ico = readFileSync(join(DIST, 'favicon.ico'));
+  assert.deepEqual([...ico.subarray(0, 4)], [0, 0, 1, 0]);
+  const touchIcon = readFileSync(join(DIST, 'apple-touch-icon.png'));
+  assert.deepEqual(sizeOf(touchIcon), [180, 180]);
+  assert.deepEqual(sizeOf(readFileSync(join(DIST, 'og.png'))), [1200, 630]);
 });
