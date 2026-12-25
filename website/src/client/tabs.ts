@@ -15,8 +15,11 @@ for (const demo of document.querySelectorAll('[data-tabs]')) {
 
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => select(index));
-    tab.addEventListener('keydown', ({ key }) => {
-      const step = { ArrowLeft: -1, ArrowRight: 1 }[key];
+    tab.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return; // a shortcut, as Alt and the left arrow for Back
+      }
+      const step = { ArrowLeft: -1, ArrowRight: 1 }[event.key];
       if (step !== undefined) {
         const next = (index + step + tabs.length) % tabs.length;
         select(next);
