@@ -192,4 +192,51 @@ test: 1px;
 
     expect(result.errored).toEqual(false);
   });
+
+  it('should report warnings at their position in the document', async () => {
+    const source = `
+      import { css } from '@linaria/core';
+
+      export const title = css\`
+        color: \${primary};
+        font-size: \${size}px;
+
+        .bold {
+          background: linear-gradient(red, #ffffff);
+          transition:
+            color 1s,
+            opacity 0.12345s;
+        }
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: {
+          'color-hex-length': 'short',
+          'number-max-precision': 2,
+          'property-disallowed-list': ['font-size'],
+        },
+      } as Config,
+      configBasedir,
+    });
+
+    const lines = source.split('\n');
+    const reported = result.results[0]?.warnings.map(
+      ({ rule, line, column, endLine, endColumn }) => {
+        expect(endLine).toEqual(line);
+        return [rule, lines[line - 1]?.slice(column - 1, (endColumn ?? 0) - 1)];
+      }
+    );
+
+    expect(reported).toEqual(
+      expect.arrayContaining([
+        ['color-hex-length', '#ffffff'],
+        ['number-max-precision', '0.12345'],
+        ['property-disallowed-list', 'font-size'],
+      ])
+    );
+    expect(reported).toHaveLength(3);
+  });
 });

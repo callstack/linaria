@@ -189,6 +189,9 @@ export const parse: Parser<Root | Document> = (
 
     const root = postcssParse(deindentedStyleText, {
       ...opts,
+      // The positions of the nodes are corrected to those in the document, so
+      // PostCSS has to look them up there and not in the text of the template.
+      document: sourceAsString,
       map: false,
     }) as Root;
 
