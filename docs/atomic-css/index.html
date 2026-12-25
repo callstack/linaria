@@ -71,7 +71,6 @@
 <span class="line"><span style="color:var(--code-token-constant)">document</span><span style="color:var(--code-token-function)">.</span><span style="color:var(--code-token-constant)">body</span><span style="color:var(--code-token-function)">.appendChild</span><span style="color:var(--code-foreground)">(div);</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>Which at build time, is transformed into:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { cx } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/atomic'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> atomicCss</span><span style="color:var(--code-token-keyword)"> =</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">  'atm_background_abcd atm_width_efgh atm_height_ijkl atm_border_mnop'</span><span style="color:var(--code-foreground)">;</span></span>
@@ -79,7 +78,7 @@
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> blueBackground</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-token-string-expression)"> 'atm_background_qrst atm_border_mnop'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-comment)">// In React:</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">&#x3C;</span><span style="color:var(--code-foreground)">div className</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{</span><span style="color:var(--code-token-function)">cx</span><span style="color:var(--code-foreground)">(atomicCss</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> blueBackground)} </span><span style="color:var(--code-token-keyword)">/></span><span style="color:var(--code-foreground)">; </span><span style="color:var(--code-token-comment)">// &#x3C;div class="atm_width_efgh atm_height_ijkl atm_border_mnop" atm_background_qrst /></span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">&#x3C;</span><span style="color:var(--code-foreground)">div className</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{</span><span style="color:var(--code-token-function)">cx</span><span style="color:var(--code-foreground)">(atomicCss</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> blueBackground)} </span><span style="color:var(--code-token-keyword)">/></span><span style="color:var(--code-foreground)">; </span><span style="color:var(--code-token-comment)">// &#x3C;div class="atm_background_qrst atm_width_efgh atm_height_ijkl atm_border_mnop" /></span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-comment)">// In vanilla JS:</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> div</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-token-constant)"> document</span><span style="color:var(--code-token-function)">.createElement</span><span style="color:var(--code-foreground)">(</span><span style="color:var(--code-token-string-expression)">'div'</span><span style="color:var(--code-foreground)">);</span></span>
@@ -87,7 +86,7 @@
 <span class="line"><span style="color:var(--code-token-constant)">document</span><span style="color:var(--code-token-function)">.</span><span style="color:var(--code-token-constant)">body</span><span style="color:var(--code-token-function)">.appendChild</span><span style="color:var(--code-foreground)">(div);</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>(Note: in the example above, the slugs in the atoms are lengthened for readability)</p>
 <p>The format of these atoms is <code>atm_${propertySlug}_${valueSlug}</code> which lets us deduplicate based on the <code>propertySlug</code> part of the atom.</p>
-<p>As you can see in the above example, <code>atm_border_mnop</code> can be removed as it duplicated, and we see two atoms with the <code>background</code> property slug, and can remove one of them.</p>
+<p>As you can see in the above example, <code>atm_border_mnop</code> can be removed as it is duplicated, and we see two atoms with the <code>background</code> property slug, and can remove one of them.</p>
 <h3 id="at-rules-pseudo-classes-and-keyframes">at-rules, pseudo classes and keyframes</h3>
 <p>Linaria&#39;s atomic css also supports creating (nested) at-rules, pseudo classes and keyframes:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/atomic'</span><span style="color:var(--code-foreground)">;</span></span>
@@ -127,16 +126,16 @@
 <span class="line"><span style="color:var(--code-token-string-expression)">`</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> paddingTop</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-token-function)"> css</span><span style="color:var(--code-token-string-expression)">`</span></span>
-<span class="line"><span style="color:var(--code-token-string-expression)">  padding-top: 5px:</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">  padding-top: 5px;</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">`</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-comment)">// In react:</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">&#x3C;</span><span style="color:var(--code-foreground)">div className</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{</span><span style="color:var(--code-token-function)">cx</span><span style="color:var(--code-foreground)">(noPadding</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> paddingTop)}</span><span style="color:var(--code-token-keyword)">>...&#x3C;/</span><span style="color:var(--code-foreground)">div</span><span style="color:var(--code-token-keyword)">></span><span style="color:var(--code-foreground)">;</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>The result will be that the div has <code>padding-top: 5px;</code>, as that is higher priority than <code>padding: 0</code>.</p>
-<p>The way linaria achieves this is through property priorities. See <a href="https://weser.io/blog/the-shorthand-longhand-problem-in-atomic-css">this blog post</a> for more details on the concept, and the problems it solves. The method used in linaria is to increase the specificity of the rules: see <code>@linaria/atomic</code>&#39;s <code>propertyPriority</code> function for a list of longhand and shorthand properties supported by this. The basic rules are:</p>
+<p>The way linaria achieves this is through property priorities. See <a href="https://weser.io/blog/the-shorthand-longhand-problem-in-atomic-css">this blog post</a> for more details on the concept, and the problems it solves. The method used in linaria is to increase the specificity of the rules: see <a href="https://github.com/callstack/linaria/blob/master/packages/atomic/src/processors/helpers/propertyPriority.ts"><code>propertyPriority.ts</code></a> in <code>@linaria/atomic</code> for a list of longhand and shorthand properties supported by this. The basic rules are:</p>
 <ul>
 <li>Longhand properties have higher priority than shorthand properties</li>
-<li>Declarations in @media rules (and any @-rule, such as @supports) have higher priority than those outside of them</li>
+<li>A declaration in a @media rule (or another conditional @-rule, such as @supports) has higher priority than a declaration of the same property with the same selector outside of it</li>
 </ul>
 <h2 id="use-cases">Use cases</h2>
 <h3 id="reducing-number-of-rules">Reducing number of rules</h3>
@@ -181,19 +180,19 @@
 <span class="line"><span style="color:var(--code-foreground)">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-comment)">// OverrideComponent.js</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { cx</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> BaseComponent </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> './BaseComponent'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> overrides</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-token-function)"> css</span><span style="color:var(--code-token-string-expression)">`</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">  background: blue;</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">`</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:var(--code-token-keyword)">function</span><span style="color:var(--code-token-function)"> OverrideComponent</span><span style="color:var(--code-foreground)">({ overrideClass }) {</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">  return</span><span style="color:var(--code-foreground)"> &#x3C;</span><span style="color:var(--code-token-function)">BaseComponent</span><span style="color:var(--code-token-function)"> overrideClass</span><span style="color:var(--code-foreground)">={overrideClass} />;</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">function</span><span style="color:var(--code-token-function)"> OverrideComponent</span><span style="color:var(--code-foreground)">() {</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">  return</span><span style="color:var(--code-foreground)"> &#x3C;</span><span style="color:var(--code-token-function)">BaseComponent</span><span style="color:var(--code-token-function)"> overrideClass</span><span style="color:var(--code-foreground)">={overrides} />;</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>The expectation would be that <code>background: blue</code> should be the result for <code>OverrideComponent</code>, but the result depends on the ordering of the compiled output in the DOM:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-comment)">// dist/BaseComponent.js</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { cx</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { cx } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> myClass</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-token-string-expression)"> 'myClass'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-keyword)">export</span><span style="color:var(--code-token-keyword)"> default</span><span style="color:var(--code-token-keyword)"> function</span><span style="color:var(--code-token-function)"> BaseComponent</span><span style="color:var(--code-foreground)">({ overrideClass }) {</span></span>
@@ -206,21 +205,20 @@
 <span class="line"><span style="color:var(--code-foreground)">}</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-comment)">// dist/OverrideComponent.js</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { cx</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> BaseComponent </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> './BaseComponent'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
 <span class="line"><span style="color:var(--code-token-keyword)">const</span><span style="color:var(--code-token-constant)"> overrides</span><span style="color:var(--code-token-keyword)"> =</span><span style="color:var(--code-token-string-expression)"> 'overrides'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:var(--code-token-keyword)">function</span><span style="color:var(--code-token-function)"> OverrideComponent</span><span style="color:var(--code-foreground)">({ overrideClass }) {</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">  return</span><span style="color:var(--code-foreground)"> &#x3C;</span><span style="color:var(--code-token-function)">BaseComponent</span><span style="color:var(--code-token-function)"> overrideClass</span><span style="color:var(--code-foreground)">={overrideClass} />;</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">function</span><span style="color:var(--code-token-function)"> OverrideComponent</span><span style="color:var(--code-foreground)">() {</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">  return</span><span style="color:var(--code-foreground)"> &#x3C;</span><span style="color:var(--code-token-function)">BaseComponent</span><span style="color:var(--code-token-function)"> overrideClass</span><span style="color:var(--code-foreground)">={overrides} />;</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:var(--code-token-comment)">// dist/BaseComponent.css</span></span>
+<span class="line"><span style="color:var(--code-token-comment)">// dist/OverrideComponent.css</span></span>
 <span class="line"><span style="color:var(--code-foreground)">.overrides {</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    background</span><span style="color:var(--code-token-punctuation)">:</span><span style="color:var(--code-foreground)"> blue;</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>Since <code>.overrides</code> and <code>.myClass</code> have the same specificity, the ultimate result of which component has precedence depends on their ordering in the DOM. This may be stable, but for async components, it may produce race conditions in styling.</p>
-<p>With atomic styles, the precedence can be managed upon application – <code>cx</code> has the ability to look at the classes it is provided with, and filter duplicates. This means that there should never be rules with the same precedence applied to the same element.</p>
+<p>With atomic styles, the precedence can be managed upon application – <code>cx</code> has the ability to look at the classes it is provided with, and filter duplicates. This means that two atoms that set the same property under the same conditions are never applied to the same element.</p>
 <p>Note that this example uses React, but is not a unique problem to react – it applies to any files that deliver bundles split between different files, where the ordering (and ultimate winner in specificity) may be nondeterministic at runtime.</p>
 <h3 id="limitations">Limitations</h3>
 <ul>

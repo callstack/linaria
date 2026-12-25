@@ -33,10 +33,8 @@
 <li><a href="#vite">Vite</a></li>
 <li><a href="#svelte">Svelte</a></li>
 </ul>
-<h2 id="pre-requisites">Pre-requisites</h2>
-<p>If you use Babel in your project, make sure to have a <a href="https://babeljs.io/docs/en/config-files">config file for Babel</a> in your project root with the plugins and presets you use. Otherwise Linaria won&#39;t be able to parse the code.</p>
+<p>For Bun, Next.js, Parcel and Rspack, see the <a href="https://wyw-in-js.dev/bundlers">bundler guides of WyW-in-JS</a>.</p>
 <h2 id="bundlers">Bundlers</h2>
-<p>Please note, that <code>@babel/core</code> is a peer dependency of all loaders. Do not forget to add it to <code>devDependencies</code> list in your project.</p>
 <h3 id="webpack">webpack</h3>
 <p>To use Linaria with webpack, in your webpack config, add <code>@wyw-in-js/webpack-loader</code> under <code>module.rules</code>:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-foreground)">{</span></span>
@@ -151,37 +149,24 @@
 <span class="line"><span style="color:var(--code-foreground)">};</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>You can copy this file to your project if you are starting from scratch.</p>
 <p>To install the dependencies used in the example config, run:</p>
-<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">yarn</span><span style="color:var(--code-token-string)"> add</span><span style="color:var(--code-token-string)"> --dev</span><span style="color:var(--code-token-string)"> webpack</span><span style="color:var(--code-token-string)"> webpack-cli</span><span style="color:var(--code-token-string)"> webpack-dev-server</span><span style="color:var(--code-token-string)"> mini-css-extract-plugin</span><span style="color:var(--code-token-string)"> css-loader</span><span style="color:var(--code-token-string)"> file-loader</span><span style="color:var(--code-token-string)"> babel-loader</span><span style="color:var(--code-token-string)"> @wyw-in-js/webpack-loader</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
+<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">yarn</span><span style="color:var(--code-token-string)"> add</span><span style="color:var(--code-token-string)"> --dev</span><span style="color:var(--code-token-string)"> webpack</span><span style="color:var(--code-token-string)"> webpack-cli</span><span style="color:var(--code-token-string)"> webpack-dev-server</span><span style="color:var(--code-token-string)"> mini-css-extract-plugin</span><span style="color:var(--code-token-string)"> css-loader</span><span style="color:var(--code-token-string)"> file-loader</span><span style="color:var(--code-token-string)"> @babel/core</span><span style="color:var(--code-token-string)"> babel-loader</span><span style="color:var(--code-token-string)"> @wyw-in-js/webpack-loader</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>You can now run the dev server by running <code>webpack-dev-server</code> and build the files by running <code>webpack</code>.</p>
 <h4 id="options">Options</h4>
-<p>The loader accepts the following options:</p>
+<p>The loader accepts the options below. For <code>prefixer</code>, <code>keepComments</code> and <code>parallel</code>, see the <a href="https://wyw-in-js.dev/bundlers/webpack">webpack guide of WyW-in-JS</a>.</p>
 <ul>
 <li><p><code>sourceMap: boolean</code> (default: <code>false</code>):</p>
-<p>Setting this option to <code>true</code> will include source maps for the generated CSS so that you can see where source of the class name in devtools. We recommend to enable this only in development mode because the sourcemap is inlined into the CSS files.</p>
+<p>Setting this option to <code>true</code> will generate source maps for the CSS, so that devtools can show where a class name comes from. The loader passes them on to <code>css-loader</code>.</p>
 </li>
-<li><p><code>cacheProvider: undefined | string | ICache</code> (default: <code>undefined</code>):
-By default Linaria use a memory cache to store temporary CSS files. But if you are using this loader with <a href="https://www.npmjs.com/package/thread-loader">thread-loader</a> you should use some consistent cache to prevent <a href="https://github.com/callstack/linaria/issues/881">some unexpected issues</a>. This options support a <code>ICache</code> instance or a path to NodeJS module which export a <code>ICache</code> instance as <code>module.exports</code></p>
-<blockquote>
-<div class="c1cj5gt1"><pre tabindex="0"><code>interface ICache {
-  get: (key: string) =&gt; Promise&lt;string&gt;;
-  set: (key: string, value: string) =&gt; Promise&lt;void&gt;;
-  getDependencies?: (key: string) =&gt; Promise&lt;string[]&gt;;
-  setDependencies?: (key: string, value: string[]) =&gt; Promise&lt;void&gt;;
-}</code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
-</blockquote>
-<p>When running webpack with <code>--watch</code>, <code>getDependencies</code> and <code>setDependencies</code> will be used to carry dependencies of the Linaria JavaScript source to the generated css output, ensuring both are rebuilt when dependencies change. When these methods are not present on the cache instance, dependencies for the css output will be ignored and may get out of sync with the JavaScript output. Linaria&#39;s default memory cache does not have this issue.</p>
-</li>
-<li><p><code>extension: string</code> (default: <code>&#39;.linaria.css&#39;</code>):</p>
+<li><p><code>extension: string</code> (default: <code>&#39;.wyw-in-js.css&#39;</code>):</p>
 <p>An extension of the intermediate CSS files.</p>
 </li>
 <li><p><code>preprocessor: &#39;none&#39; | &#39;stylis&#39; | Function</code> (default: <code>&#39;stylis&#39;</code>)</p>
 <p>You can override the pre-processor if you want to override how the loader processes the CSS.</p>
 <ul>
 <li><p><code>&#39;none&#39;</code>: This will disable pre-processing entirely and the CSS will be left as you wrote it.</p>
-<p>You might want to do it if you want to use non-standard syntax such as Sass or custom <a href="https://postcss.org/">postcss</a> syntax. Features such as nesting will no longer work with this option. You need to specify a loader such as <a href="https://github.com/webpack-contrib/sass-loader"><code>sass-loader</code></a> for <code>.linaria.css</code> files which handles the syntax you wrote.</p>
+<p>You might want to do it if you want to use non-standard syntax such as Sass or custom <a href="https://postcss.org/">postcss</a> syntax. Features such as nesting will no longer work with this option. You need to specify a loader such as <a href="https://github.com/webpack-contrib/sass-loader"><code>sass-loader</code></a> for <code>.wyw-in-js.css</code> files which handles the syntax you wrote.</p>
 </li>
 <li><p><code>&#39;stylis&#39;</code>: This is the default pre-processor using <a href="https://github.com/thysultan/stylis.js">stylis.js</a>.</p>
-<p>This option also applies a custom <code>stylis</code> plugin to correct the relative paths inside <code>url(...)</code> expressions so that <code>css-loader</code> can resolve them properly.</p>
 </li>
 <li><p><code>Function</code>: You can pass a custom function which receives the <code>selector</code> and <code>cssText</code> strings. It should return the resulting CSS code.</p>
 <p>A very basic implementation may look like this: <code>(selector, cssText) =&gt; `${selector} { ${cssText} }`;</code>.</p>
@@ -193,7 +178,6 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <li>Dynamic interpolations are always replaced with CSS variables.</li>
 <li>Interpolations for JS objects always generate syntax used by default.</li>
 </ul>
-<p>Note that if you use a custom syntax, you also need to specify the <code>syntax</code> in your <code>stylelint.config.js</code> to properly lint the CSS.</p>
 </li>
 </ul>
 <p>In addition to the above options, the loader also accepts all the options supported in the <a href="/docs/configuration/">configuration file</a>.</p>
@@ -205,7 +189,7 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-foreground)">  }</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <h3 id="esbuild">esbuild</h3>
-<p>To use Linaria with esbuild, you don&#39;t need to install any external package since esbuild handles CSS by itself:</p>
+<p>To use Linaria with esbuild, install <code>@wyw-in-js/esbuild</code>. esbuild handles CSS by itself, you don&#39;t need a CSS plugin:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">yarn</span><span style="color:var(--code-token-string)"> add</span><span style="color:var(--code-token-string)"> --dev</span><span style="color:var(--code-token-string)"> @wyw-in-js/esbuild</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>Then add it to your esbuild config:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> linaria </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@wyw-in-js/esbuild'</span><span style="color:var(--code-foreground)">;</span></span>
@@ -229,7 +213,7 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <h3 id="rollup">Rollup</h3>
 <p>To use Linaria with Rollup, you need to use it together with a plugin which handles CSS files, such as <code>rollup-plugin-css-only</code>:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">yarn</span><span style="color:var(--code-token-string)"> add</span><span style="color:var(--code-token-string)"> --dev</span><span style="color:var(--code-token-string)"> rollup-plugin-css-only</span><span style="color:var(--code-token-string)"> @wyw-in-js/rollup</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
-<p>Then add them to your <code>rollup.config.js</code>:</p>
+<p>Then add them to your <code>rollup.config.mjs</code>:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> linaria </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@wyw-in-js/rollup'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> css </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'rollup-plugin-css-only'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
@@ -261,7 +245,7 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-foreground)">  ]</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">};</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <h3 id="vite">Vite</h3>
-<p><del>Since Vite supports Rollup plugin</del> Since Vite provides more features and flexibility, Linaria has a separate plugin for it <code>@wyw-in-js/vite</code>. Vite handles CSS by itself, you don&#39;t need a css plugin.</p>
+<p>Linaria has a separate plugin for Vite, <code>@wyw-in-js/vite</code>. Vite handles CSS by itself, you don&#39;t need a css plugin.</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">yarn</span><span style="color:var(--code-token-string)"> add</span><span style="color:var(--code-token-string)"> --dev</span><span style="color:var(--code-token-string)"> @wyw-in-js/vite</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>Then add them to your <code>vite.config.js</code>:</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { defineConfig } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'vite'</span><span style="color:var(--code-foreground)">;</span></span>
@@ -271,22 +255,7 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-token-comment)">  // ...</span></span>
 <span class="line"><span style="color:var(--code-foreground)">  plugins</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> [</span><span style="color:var(--code-token-function)">linaria</span><span style="color:var(--code-foreground)">()]</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}));</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
-<p>If you are using language features that requires a babel transform (such as typescript), ensure the proper babel presets or plugins are passed to linaria.</p>
-<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { defineConfig } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'vite'</span><span style="color:var(--code-foreground)">;</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> linaria </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@wyw-in-js/vite'</span><span style="color:var(--code-foreground)">;</span></span>
-<span class="line"></span>
-<span class="line"><span style="color:var(--code-token-comment)">// example to support typescript syntax:</span></span>
-<span class="line"><span style="color:var(--code-token-keyword)">export</span><span style="color:var(--code-token-keyword)"> default</span><span style="color:var(--code-token-function)"> defineConfig</span><span style="color:var(--code-foreground)">(() </span><span style="color:var(--code-token-keyword)">=></span><span style="color:var(--code-foreground)"> ({</span></span>
-<span class="line"><span style="color:var(--code-token-comment)">  // ...</span></span>
-<span class="line"><span style="color:var(--code-foreground)">  plugins</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> [</span></span>
-<span class="line"><span style="color:var(--code-token-function)">    linaria</span><span style="color:var(--code-foreground)">({</span></span>
-<span class="line"><span style="color:var(--code-foreground)">      include</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> [</span><span style="color:var(--code-token-string-expression)">'**/*.{ts,tsx}'</span><span style="color:var(--code-foreground)">]</span><span style="color:var(--code-token-punctuation)">,</span></span>
-<span class="line"><span style="color:var(--code-foreground)">      babelOptions</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> {</span></span>
-<span class="line"><span style="color:var(--code-foreground)">        presets</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> [</span><span style="color:var(--code-token-string-expression)">'@babel/preset-typescript'</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-token-string-expression)"> '@babel/preset-react'</span><span style="color:var(--code-foreground)">]</span><span style="color:var(--code-token-punctuation)">,</span></span>
-<span class="line"><span style="color:var(--code-foreground)">      }</span><span style="color:var(--code-token-punctuation)">,</span></span>
-<span class="line"><span style="color:var(--code-foreground)">    })</span><span style="color:var(--code-token-punctuation)">,</span></span>
-<span class="line"><span style="color:var(--code-foreground)">  ]</span><span style="color:var(--code-token-punctuation)">,</span></span>
-<span class="line"><span style="color:var(--code-foreground)">}));</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
+<p>TypeScript and JSX need no extra options: the plugin runs after Vite has transformed them.</p>
 <h3 id="svelte">Svelte</h3>
 <h4 id="contents">Contents</h4>
 <ul>
@@ -295,7 +264,7 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 </ul>
 <h4 id="rollup-1">Rollup</h4>
 <p>Take a look: <a href="https://github.com/madhavarshney/svelte-linaria-sample/commit/d96443218694c0c8d80edf7c40a8fbf7c1f6997f">d964432</a></p>
-<p>Install <code>rollup-plugin-css-only</code> and update <code>rollup.config.js</code></p>
+<p>Install <code>rollup-plugin-css-only</code> and update <code>rollup.config.mjs</code></p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> svelte </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'rollup-plugin-svelte'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> css </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'rollup-plugin-css-only'</span><span style="color:var(--code-foreground)">; </span><span style="color:var(--code-token-comment)">// for CSS bundling</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> linaria </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@wyw-in-js/rollup'</span><span style="color:var(--code-foreground)">;</span></span>
@@ -306,15 +275,28 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-token-keyword)">  ...</span></span>
 <span class="line"><span style="color:var(--code-foreground)">  plugins: [</span></span>
 <span class="line"><span style="color:var(--code-token-function)">    svelte</span><span style="color:var(--code-foreground)">({</span></span>
-<span class="line"><span style="color:var(--code-foreground)">      dev</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      compilerOptions</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> { dev }</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-token-comment)">      // allow `plugin-css-only` to bundle with CSS generated by linaria</span></span>
 <span class="line"><span style="color:var(--code-foreground)">      emitCss</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-constant)"> true</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    })</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-token-function)">    linaria</span><span style="color:var(--code-foreground)">({</span></span>
 <span class="line"><span style="color:var(--code-foreground)">      sourceMap</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> dev</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-comment)">      // the default list plus `.svelte`; this option replaces the default</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      extensions</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> [</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.cjs'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.cts'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.js'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.jsx'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.mjs'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.mts'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.ts'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.tsx'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">        '.svelte'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      ]</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    })</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-token-function)">    css</span><span style="color:var(--code-foreground)">({</span></span>
-<span class="line"><span style="color:var(--code-foreground)">      output</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> '&#x3C;OUT_FOLDER>/bundle.css'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-comment)">      // the path is relative to the output directory</span></span>
+<span class="line"><span style="color:var(--code-foreground)">      output</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> 'bundle.css'</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    })</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">  ]</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">};</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
@@ -328,6 +310,18 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-foreground)">  loader</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> '@wyw-in-js/webpack-loader'</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">  options</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> {</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    sourceMap</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-keyword)"> !</span><span style="color:var(--code-foreground)">prod</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-comment)">    // the default list plus `.svelte`; this option replaces the default</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    extensions</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> [</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.cjs'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.cts'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.js'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.jsx'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.mjs'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.mts'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.ts'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.tsx'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-token-string-expression)">      '.svelte'</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">    ]</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">  }</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">};</span></span>
 <span class="line"></span>
@@ -347,7 +341,7 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-foreground)">          {</span></span>
 <span class="line"><span style="color:var(--code-foreground)">            loader</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> 'svelte-loader'</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">            options</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> {</span></span>
-<span class="line"><span style="color:var(--code-foreground)">              dev</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-keyword)"> !</span><span style="color:var(--code-foreground)">prod</span><span style="color:var(--code-token-punctuation)">,</span></span>
+<span class="line"><span style="color:var(--code-foreground)">              compilerOptions</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> { dev</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-keyword)"> !</span><span style="color:var(--code-foreground)">prod }</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">              emitCss</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-constant)"> true</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">              hotReload</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-constant)"> true</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">            }</span><span style="color:var(--code-token-punctuation)">,</span></span>
@@ -358,6 +352,6 @@ By default Linaria use a memory cache to store temporary CSS files. But if you a
 <span class="line"><span style="color:var(--code-foreground)">    ]</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">  }</span><span style="color:var(--code-token-punctuation)">,</span></span>
 <span class="line"><span style="color:var(--code-foreground)">};</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
-</div><nav class="p1qnzeoz" aria-label="Previous and next"><a href="/docs/" rel="prev"><small>Previous</small>Getting started</a><a href="/docs/benefits/" rel="next"><small>Next</small>Why Linaria</a></nav></article><div class="ai5z8g8"><nav class="t1lpuswj" aria-label="On this page" data-toc=""><p class="l1cq00sd">On this page</p><ul><li><a href="#jump-to">Jump To</a></li><li><a href="#pre-requisites">Pre-requisites</a></li><li><a href="#bundlers">Bundlers</a></li><li class="ndgtpen"><a href="#webpack">webpack</a></li><li class="ndgtpen"><a href="#esbuild">esbuild</a></li><li class="ndgtpen"><a href="#rollup">Rollup</a></li><li class="ndgtpen"><a href="#vite">Vite</a></li><li class="ndgtpen"><a href="#svelte">Svelte</a></li></ul></nav><a class="eel1y18" href="https://github.com/callstack/linaria/edit/master/docs/BUNDLERS_INTEGRATION.md">Edit this page on GitHub</a></div></div><dialog class="d4dcqo2" id="docs-menu" aria-label="Documentation menu" data-drawer="" open=""><button class="c7qpqbt" type="button" data-drawer-close="" data-needs-js="">Close</button><nav class="m2u37ij" aria-label="Documentation"><div><p class="l1cq00sd">Getting started</p><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/bundlers-integration/" aria-current="page">Bundlers integration</a></li><li><a href="/docs/benefits/">Why Linaria</a></li></ul></div><div><p class="l1cq00sd">Styling</p><ul><li><a href="/docs/basics/">Basics</a></li><li><a href="/docs/dynamic-styles/">Dynamic styles</a></li><li><a href="/docs/theming/">Theming</a></li><li><a href="/docs/atomic-css/">Atomic CSS</a></li><li><a href="/docs/critical-css/">Critical CSS</a></li></ul></div><div><p class="l1cq00sd">Tooling</p><ul><li><a href="/docs/typescript/">TypeScript</a></li><li><a href="/docs/linting/">Linting</a></li><li><a href="/docs/cli/">CLI</a></li></ul></div><div><p class="l1cq00sd">Reference</p><ul><li><a href="/docs/api/">API</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/feature-flags/">Feature flags</a></li></ul></div><div><p class="l1cq00sd">More</p><ul><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/migration-guide/">Migration guide</a></li></ul></div></nav></dialog></main><footer class="w1ie9d3p"><nav class="ljjjle8" aria-label="Project"><a href="https://github.com/callstack/linaria/blob/master/LICENSE">MIT License</a><a href="https://github.com/callstack/linaria">GitHub</a><a href="https://www.npmjs.com/package/@linaria/core">npm</a><a href="https://github.com/callstack/linaria/releases">Releases</a></nav></footer>
+</div><nav class="p1qnzeoz" aria-label="Previous and next"><a href="/docs/" rel="prev"><small>Previous</small>Getting started</a><a href="/docs/benefits/" rel="next"><small>Next</small>Why Linaria</a></nav></article><div class="ai5z8g8"><nav class="t1lpuswj" aria-label="On this page" data-toc=""><p class="l1cq00sd">On this page</p><ul><li><a href="#jump-to">Jump To</a></li><li><a href="#bundlers">Bundlers</a></li><li class="ndgtpen"><a href="#webpack">webpack</a></li><li class="ndgtpen"><a href="#esbuild">esbuild</a></li><li class="ndgtpen"><a href="#rollup">Rollup</a></li><li class="ndgtpen"><a href="#vite">Vite</a></li><li class="ndgtpen"><a href="#svelte">Svelte</a></li></ul></nav><a class="eel1y18" href="https://github.com/callstack/linaria/edit/master/docs/BUNDLERS_INTEGRATION.md">Edit this page on GitHub</a></div></div><dialog class="d4dcqo2" id="docs-menu" aria-label="Documentation menu" data-drawer="" open=""><button class="c7qpqbt" type="button" data-drawer-close="" data-needs-js="">Close</button><nav class="m2u37ij" aria-label="Documentation"><div><p class="l1cq00sd">Getting started</p><ul><li><a href="/docs/">Getting started</a></li><li><a href="/docs/bundlers-integration/" aria-current="page">Bundlers integration</a></li><li><a href="/docs/benefits/">Why Linaria</a></li></ul></div><div><p class="l1cq00sd">Styling</p><ul><li><a href="/docs/basics/">Basics</a></li><li><a href="/docs/dynamic-styles/">Dynamic styles</a></li><li><a href="/docs/theming/">Theming</a></li><li><a href="/docs/atomic-css/">Atomic CSS</a></li><li><a href="/docs/critical-css/">Critical CSS</a></li></ul></div><div><p class="l1cq00sd">Tooling</p><ul><li><a href="/docs/typescript/">TypeScript</a></li><li><a href="/docs/linting/">Linting</a></li><li><a href="/docs/cli/">CLI</a></li></ul></div><div><p class="l1cq00sd">Reference</p><ul><li><a href="/docs/api/">API</a></li><li><a href="/docs/configuration/">Configuration</a></li><li><a href="/docs/feature-flags/">Feature flags</a></li></ul></div><div><p class="l1cq00sd">More</p><ul><li><a href="/docs/how-it-works/">How it works</a></li><li><a href="/docs/migration-guide/">Migration guide</a></li></ul></div></nav></dialog></main><footer class="w1ie9d3p"><nav class="ljjjle8" aria-label="Project"><a href="https://github.com/callstack/linaria/blob/master/LICENSE">MIT License</a><a href="https://github.com/callstack/linaria">GitHub</a><a href="https://www.npmjs.com/package/@linaria/core">npm</a><a href="https://github.com/callstack/linaria/releases">Releases</a></nav></footer>
   </body>
 </html>

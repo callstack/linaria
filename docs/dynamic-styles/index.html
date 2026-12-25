@@ -52,11 +52,11 @@
 <span class="line"><span style="color:var(--code-token-keyword)">  return</span><span style="color:var(--code-foreground)"> (</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    &#x3C;</span><span style="color:var(--code-token-string-expression)">div</span></span>
 <span class="line"><span style="color:var(--code-token-function)">      className</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{box}</span></span>
-<span class="line"><span style="color:var(--code-token-function)">      style</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{{ </span><span style="color:var(--code-token-string-expression)">'--box-size'</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-foreground)"> size }}</span></span>
+<span class="line"><span style="color:var(--code-token-function)">      style</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{{ </span><span style="color:var(--code-token-string-expression)">'--box-size'</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-string-expression)"> `</span><span style="color:var(--code-token-keyword)">${</span><span style="color:var(--code-foreground)">size</span><span style="color:var(--code-token-keyword)">}</span><span style="color:var(--code-token-string-expression)">px`</span><span style="color:var(--code-foreground)"> }}</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    /></span></span>
 <span class="line"><span style="color:var(--code-foreground)">  );</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
-<p>The <a href="http://caniuse.com/#feat=css-variables">browser support for CSS custom properties</a> is limited, and it&#39;s not polyfilled. Therefore it&#39;s not a viable approach if you need to support older browsers. Worth noting that custom properties cascade, so if you don&#39;t override the value for the current element, and a custom property with the same name exists for a parent element, it&#39;ll be used instead.</p>
+<p>CSS custom properties are <a href="https://caniuse.com/css-variables">supported by all modern browsers</a>, but they are not polyfilled, so this is not a viable approach if you need to support browsers without them. Worth noting that custom properties cascade, so if you don&#39;t override the value for the current element, and a custom property with the same name exists for a parent element, it&#39;ll be used instead.</p>
 <h2 id="data-attributes">Data attributes</h2>
 <p>In cases where you know the values ahead of time, you can use <a href="https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes">data attributes</a> to dynamically switch the styles that are applied.</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> React </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'react'</span><span style="color:var(--code-foreground)">;</span></span>
@@ -74,7 +74,7 @@
 <span class="line"><span style="color:var(--code-token-string-expression)">  }</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">`</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:var(--code-token-keyword)">export</span><span style="color:var(--code-token-keyword)"> function</span><span style="color:var(--code-token-function)"> Box</span><span style="color:var(--code-foreground)">({ color</span><span style="color:var(--code-token-punctuation)">,</span><span style="color:var(--code-foreground)"> valid }) {</span></span>
+<span class="line"><span style="color:var(--code-token-keyword)">export</span><span style="color:var(--code-token-keyword)"> function</span><span style="color:var(--code-token-function)"> Box</span><span style="color:var(--code-foreground)">({ valid }) {</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">  return</span><span style="color:var(--code-foreground)"> (</span></span>
 <span class="line"><span style="color:var(--code-foreground)">    &#x3C;</span><span style="color:var(--code-token-string-expression)">div</span></span>
 <span class="line"><span style="color:var(--code-token-function)">      className</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{box}</span></span>
@@ -83,7 +83,7 @@
 <span class="line"><span style="color:var(--code-foreground)">  );</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <h2 id="currentcolor"><code>currentColor</code></h2>
-<p>For color values, browsers support a <code>currentColor</code> property which points to the text color of the element. It is well supported in all browsers.</p>
+<p>For color values, browsers support a <code>currentColor</code> keyword which refers to the text color of the element. It is well supported in all browsers.</p>
 <div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> React </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> 'react'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-token-keyword)">import</span><span style="color:var(--code-foreground)"> { css } </span><span style="color:var(--code-token-keyword)">from</span><span style="color:var(--code-token-string-expression)"> '@linaria/core'</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>

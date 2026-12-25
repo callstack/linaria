@@ -33,10 +33,10 @@
 <span class="line"><span style="color:var(--code-token-string-expression)">  font-size: 18px;</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">`</span><span style="color:var(--code-foreground)">;</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <p>The resulting CSS will look something like:</p>
-<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">.k4yi6fg</span><span style="color:var(--code-foreground)"> {</span></span>
+<div class="c1cj5gt1"><pre tabindex="0"><code><span class="line"><span style="color:var(--code-token-function)">.t1r88eoa</span><span style="color:var(--code-foreground)"> {</span></span>
 <span class="line"><span style="color:var(--code-token-constant)">  font-size</span><span style="color:var(--code-token-keyword)">:</span><span style="color:var(--code-token-constant)"> 18</span><span style="color:var(--code-token-keyword)">px</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"><span style="color:var(--code-foreground)">}</span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
-<p>Here the generated class name is unique and based on the hash of the file path.</p>
+<p>Here the generated class name is unique and based on the hash of the file path and the position of the tag in the file.</p>
 <h3 id="2-styles-are-in-same-file-as-the-component">2. Styles are in same file as the component</h3>
 <p>With regular CSS, you&#39;ll need to create a separate file to write the CSS. This can be annoying when working with components because you&#39;ll need to do constant switching between the JS and CSS files while you&#39;re tweaking the styles. With Linaria, you can have the styles in the same file as rest of the JS.</p>
 <p>You can also keep the styles in a separate JS file if you want, of course.</p>
@@ -70,7 +70,7 @@
 <span class="line"><span style="color:var(--code-token-string-expression)">  width: </span><span style="color:var(--code-token-keyword)">${</span><span style="color:var(--code-foreground)">props </span><span style="color:var(--code-token-keyword)">=></span><span style="color:var(--code-token-constant)"> props</span><span style="color:var(--code-foreground)">.size</span><span style="color:var(--code-token-keyword)">}</span><span style="color:var(--code-token-string-expression)">px;</span></span>
 <span class="line"><span style="color:var(--code-token-string-expression)">`</span><span style="color:var(--code-foreground)">;</span></span>
 <span class="line"></span>
-<span class="line"><span style="color:var(--code-foreground)">&#x3C;</span><span style="color:var(--code-token-constant)">Box</span><span style="color:var(--code-token-function)"> size</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{</span><span style="color:var(--code-token-constant)">48</span><span style="color:var(--code-foreground)">}></span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
+<span class="line"><span style="color:var(--code-foreground)">&#x3C;</span><span style="color:var(--code-token-constant)">Box</span><span style="color:var(--code-token-function)"> size</span><span style="color:var(--code-token-keyword)">=</span><span style="color:var(--code-foreground)">{</span><span style="color:var(--code-token-constant)">48</span><span style="color:var(--code-foreground)">} /></span></span></code></pre><button class="c1s4okpk" type="button" aria-live="polite" data-copy="" data-needs-js="">Copy</button></div>
 <h2 id="advantages-over-css-preprocessors">Advantages over CSS preprocessors</h2>
 <h3 id="1-no-new-syntax-to-learn">1. No new syntax to learn</h3>
 <p>Linaria&#39;s syntax is just like regular CSS, plus ability to nest selectors for convenience. There&#39;s no new syntax for variables, mixins or functions. It&#39;s just JavaScript.</p>
@@ -99,7 +99,7 @@
 <p>Linaria produces only one rule set per declaration, and the differences are taken care of using CSS variables, so there&#39;s no duplication, which is great for reducing bundle size.</p>
 <h3 id="4-catch-errors-early-due-to-build-time-evaluation">4. Catch errors early due to build-time evaluation</h3>
 <p>When you interpolate invalid values in Linaria (for example NaN in styles), you&#39;ll get a build time error. So you don&#39;t accidentally ship bugs into production and realize it later.</p>
-<p>Linaria&#39;s stylelint processor is also more robust and can lint styles much better, like you&#39;re writing vanilla CSS files.</p>
+<p>Linaria&#39;s stylelint syntax lets you <a href="/docs/linting/">lint the styles</a> like you&#39;re writing vanilla CSS files.</p>
 <h3 id="5-familiar-css-syntax">5. Familiar CSS syntax</h3>
 <p>Unlike some CSS in JS libraries, Linaria lets you write normal CSS syntax, which means you can copy paste styles from the browser&#39;s dev tools (or StackOverflow), and avoid unnecessary noise in the styles.</p>
 <p>You can also use a pre-processor such as Sass if you prefer.</p>
