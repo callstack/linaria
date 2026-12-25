@@ -14,7 +14,7 @@ export const DOC_GROUPS = [
         description:
           'Linaria can be used with any framework, with additional helpers for React.',
       },
-      { file: 'BUNDLERS_INTEGRATION.md' },
+      { file: 'BUNDLERS_INTEGRATION.md', label: 'Bundlers integration' },
       { file: 'BENEFITS.md', label: 'Why Linaria' },
     ],
   },
@@ -58,7 +58,7 @@ export const DOC_GROUPS = [
         description:
           'Linaria uses WyW-in-JS under the hood and can be customized using a JavaScript, JSON or YAML file.',
       },
-      { file: 'FEATURE_FLAGS.md' },
+      { file: 'FEATURE_FLAGS.md', label: 'Feature flags' },
     ],
   },
   {
@@ -69,7 +69,7 @@ export const DOC_GROUPS = [
         description:
           "The Babel plugin will look for css and styled tags in your code, extract the CSS out and return it in the file's metadata.",
       },
-      { file: 'MIGRATION_GUIDE.md' },
+      { file: 'MIGRATION_GUIDE.md', label: 'Migration guide' },
     ],
   },
 ];
