@@ -198,7 +198,13 @@ export default class StyledProcessor extends TaggedTemplateProcessor {
     if (tagOp[0] === 'call' && tagOp.length === 2) {
       const value = tagOp[1];
       if (value.kind === ValueType.FUNCTION) {
-        component = 'FunctionalComponent';
+        // Only the runtime code needs the function. It isn't a dependency,
+        // so its imports aren't loaded during the evaluation.
+        component = {
+          node: value.ex,
+          nonLinaria: true,
+          source: '() => {…}',
+        };
       } else if (value.kind === ValueType.CONST) {
         component = typeof value.value === 'string' ? value.value : undefined;
       } else {
@@ -322,10 +328,6 @@ export default class StyledProcessor extends TaggedTemplateProcessor {
   protected get tagExpressionArgument(): Expression {
     const t = this.astService;
     if (typeof this.component === 'string') {
-      if (this.component === 'FunctionalComponent') {
-        return t.arrowFunctionExpression([], t.blockStatement([]));
-      }
-
       return singleQuotedStringLiteral(this.component);
     }
 
@@ -452,10 +454,6 @@ export default class StyledProcessor extends TaggedTemplateProcessor {
     const res = (arg: string) => `${this.tagSourceCode()}(${arg})\`…\``;
 
     if (typeof this.component === 'string') {
-      if (this.component === 'FunctionalComponent') {
-        return res('() => {…}');
-      }
-
       return res(`'${this.component}'`);
     }
 

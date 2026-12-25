@@ -210,6 +210,28 @@ Dependencies: NA
 
 `;
 
+exports[`strategy shaker compiles atomic styled with an inline component 1`] = `
+"import React from 'react';
+import { styled } from '@linaria/atomic';
+const _exp = () => ((props) => <h1 {...props} />);
+export const Title = /*#__PURE__*/styled(_exp())({
+  name: "Title",
+  class: "atm_7l_5scuol Title_twgemqq",
+  propsAsIs: true,
+  atomic: true
+});"
+`;
+
+exports[`strategy shaker compiles atomic styled with an inline component 2`] = `
+
+CSS:
+
+.atm_7l_5scuol{color:red;}
+
+Dependencies: NA
+
+`;
+
 exports[`strategy shaker compiles atomic styled with dynamic interpolations as unique variables based on the interpolation text 1`] = `
 "/* @flow */
 
@@ -1643,6 +1665,48 @@ Dependencies: NA
 
 `;
 
+exports[`strategy shaker handles wrapping a styled component that wraps an inline component 1`] = `
+"import React from 'react';
+import { styled } from '@linaria/react';
+const _exp = () => ((props) => <h1 {...props} />);
+const Title = /*#__PURE__*/styled(_exp())({
+  name: "Title",
+  class: "Title_twgemqq",
+  propsAsIs: true
+});
+const _exp2 = () => (Title);
+export const LargeTitle = /*#__PURE__*/styled(_exp2())({
+  name: "LargeTitle",
+  class: "LargeTitle_ljtmpns",
+  propsAsIs: true
+});
+export const Page = /*#__PURE__*/styled('div')({
+  name: "Page",
+  class: "Page_ps6m6sx",
+  propsAsIs: false
+});"
+`;
+
+exports[`strategy shaker handles wrapping a styled component that wraps an inline component 2`] = `
+
+CSS:
+
+.Title_twgemqq {
+  color: red;
+}
+.LargeTitle_ljtmpns.Title_twgemqq {
+  font-size: 24px;
+}
+.Page_ps6m6sx {
+  .Title_twgemqq {
+    color: blue;
+  }
+}
+
+Dependencies: NA
+
+`;
+
 exports[`strategy shaker handles wrapping another styled component 1`] = `
 "const { styled } = require('@linaria/react');
 const Title = /*#__PURE__*/styled('h1')({
@@ -1915,6 +1979,45 @@ exports[`strategy shaker it should not throw location error for hoisted identifi
 CSS:
 
 .source0_s13jq05 {opacity:5;}
+
+Dependencies: NA
+
+`;
+
+exports[`strategy shaker keeps a component defined inside the styled call 1`] = `
+"import React from 'react';
+import { styled } from '@linaria/react';
+import { Icon } from './icon';
+const _exp = () => (({ kind, ...rest }) => <Icon {...rest} />);
+const _exp2 = () => ((props) => props.color);
+export const Arrow = /*#__PURE__*/styled(_exp())({
+  name: "Arrow",
+  class: "Arrow_awgemqq",
+  propsAsIs: true,
+  vars: {
+    "awgemqq-0": [_exp2()]
+  }
+});
+const _exp3 = () => (function Tree({ depth, ...rest }) {
+  return <div {...rest}>{depth > 0 && <Tree depth={depth - 1} />}</div>;
+});
+export const Named = /*#__PURE__*/styled(_exp3())({
+  name: "Named",
+  class: "Named_njtmpns",
+  propsAsIs: true
+});"
+`;
+
+exports[`strategy shaker keeps a component defined inside the styled call 2`] = `
+
+CSS:
+
+.Arrow_awgemqq {
+  color: var(--awgemqq-0);
+}
+.Named_njtmpns {
+  color: red;
+}
 
 Dependencies: NA
 
@@ -2262,6 +2365,30 @@ CSS:
 }
 
 Dependencies: ./__fixtures__/reexports, ./__fixtures__/foo, ./__fixtures__/bar, ./__fixtures__/re-exports/constants
+
+`;
+
+exports[`strategy shaker should not eval a component defined inside the styled call 1`] = `
+"import React from 'react';
+import { styled } from '@linaria/react';
+import { Icon } from './__fixtures__/browser-only-component';
+const _exp = () => ((props) => React.createElement(Icon, props));
+export const Title = /*#__PURE__*/styled(_exp())({
+  name: "Title",
+  class: "Title_twgemqq",
+  propsAsIs: true
+});"
+`;
+
+exports[`strategy shaker should not eval a component defined inside the styled call 2`] = `
+
+CSS:
+
+.Title_twgemqq {
+  color: red;
+}
+
+Dependencies: NA
 
 `;
 
@@ -3053,7 +3180,8 @@ Dependencies: NA
 exports[`strategy shaker transpiles styled template literal with TS component 1`] = `
 "import { styled } from '@linaria/react';
 type Props = { className?: string; children?: React.ReactNode };
-export const Title = /*#__PURE__*/styled(() => { })({
+const _exp = () => ((props: Props) => null);
+export const Title = /*#__PURE__*/styled(_exp())({
   name: "Title",
   class: "Title_t9vkbjs",
   propsAsIs: true
