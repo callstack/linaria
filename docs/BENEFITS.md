@@ -17,12 +17,12 @@ const title = css`
 The resulting CSS will look something like:
 
 ```css
-.k4yi6fg {
+.t1r88eoa {
   font-size: 18px;
 }
 ```
 
-Here the generated class name is unique and based on the hash of the file path.
+Here the generated class name is unique and based on the hash of the file path and the position of the tag in the file.
 
 ### 2. Styles are in same file as the component
 
@@ -77,7 +77,7 @@ const Box = styled.div`
   width: ${props => props.size}px;
 `;
 
-<Box size={48}>
+<Box size={48} />
 ```
 
 ## Advantages over CSS preprocessors
@@ -129,7 +129,7 @@ Linaria produces only one rule set per declaration, and the differences are take
 
 When you interpolate invalid values in Linaria (for example NaN in styles), you'll get a build time error. So you don't accidentally ship bugs into production and realize it later.
 
-Linaria's stylelint processor is also more robust and can lint styles much better, like you're writing vanilla CSS files.
+Linaria's stylelint syntax lets you [lint the styles](./LINTING.md) like you're writing vanilla CSS files.
 
 ### 5. Familiar CSS syntax
 

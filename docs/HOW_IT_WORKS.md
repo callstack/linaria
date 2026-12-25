@@ -2,20 +2,20 @@
 
 Linaria consists of 2 parts:
 
-1. Babel plugin
-2. Bundler integration
+1. The tags `css` and `styled`, with the processors that describe how to compile them
+2. [WyW-in-JS](https://wyw-in-js.dev), which transforms the code and integrates with bundlers
 
-## Babel plugin
+## Transform
 
-The Babel plugin will look for `css` and `styled` tags in your code, extract the CSS out and return it in the file's metadata. It will also generate unique class names based on the hash of the filename.
+The transform looks for `css` and `styled` tags in your code, extracts the CSS and returns it together with the transformed code. It also generates unique class names based on the hash of the file path and the position of the tag in the file.
 
-> To get a deep dive into Linaria babel plugin internals, check [debugging section of Contributing docs](../CONTRIBUTING.md#debugging-and-deep-dive-into-babel-plugin)
+> For the stages of the transform, see [How it works](https://wyw-in-js.dev/how-it-works) in the WyW-in-JS documentation.
 
-When using the `styled` tag, dynamic interpolations will be replaced with CSS custom properties. References to constants in the scope will also be inlined. If the same expression is used multiple times, the plugin will create a single CSS custom property for those.
+When using the `styled` tag, function interpolations will be replaced with CSS custom properties. All other expressions, including imported values, are resolved at build time and inlined. If the same function is used multiple times with the same unit, the transform will create a single CSS custom property for it.
 
-The interpolations used for the CSS custom properties are left in the file, and are passed to the helper which creates the React components. Function interpolations receive the component's props and their return value will be used as the value for the CSS custom property. For other expressions, their result is used as is. If the resulting values aren't strings, they'll be converted to a string before setting the property. Inline styles are used to set the custom properties.
+The functions used for the CSS custom properties are left in the file, and are passed to the helper which creates the React components. They receive the component's props and their return value will be used as the value for the CSS custom property. If the returned value isn't a string, it'll be converted to a string before setting the property; `null` and `undefined` leave the property unset. Inline styles are used to set the custom properties.
 
-For example, the plugin will transpile this:
+For example, if `./fonts` exports `families.serif` as `'Georgia, serif'` and `sizes.medium` as `16`, the transform will transpile this:
 
 ```js
 import { styled } from '@linaria/react';
@@ -23,11 +23,11 @@ import { families, sizes } from './fonts';
 
 const background = 'yellow';
 
-const Title = styled.h1`
+export const Title = styled.h1`
   font-family: ${families.serif};
 `;
 
-const Container = styled.div`
+export const Container = styled.div`
   font-size: ${sizes.medium}px;
   background-color: ${background};
   color: ${props => props.color};
@@ -44,53 +44,47 @@ To this:
 
 ```js
 import { styled } from '@linaria/react';
-import { families, sizes } from './fonts';
-
-const background = 'yellow';
-
-const Title = styled('h1')({
-  name: 'Title',
-  class: 'Title_t1ugh8t',
-  vars: {
-    't1ugh8t9-0': [families.serif],
-  },
+export const Title = /*#__PURE__*/styled('h1')({
+  name: "Title",
+  class: "tdk4b3t",
+  propsAsIs: false
 });
-
-const Container = styled('div')({
-  name: 'Container',
-  class: 'Container_c1ugh8t',
+const _exp4 = () => (props => props.color);
+export const Container = /*#__PURE__*/styled('div')({
+  name: "Container",
+  class: "c13ygqyk",
+  propsAsIs: false,
   vars: {
-    'c1ugh8t9-0': [sizes.medium, 'px'],
-    'c1ugh8t9-2': [props => props.color],
-  },
+    "c13ygqyk-0": [_exp4()]
+  }
 });
 ```
 
 The extracted CSS will look something like this:
 
 ```css
-.Title_t1ugh8t9 {
-  font-family: var(--t1ugh8t-0);
+.tdk4b3t {
+  font-family: Georgia,serif;
 }
 
-.Container_c1ugh8t9 {
-  font-size: var(--c1ugh8t-0);
+.c13ygqyk {
+  font-size: 16px;
   background-color: yellow;
-  color: var(--c1ugh8t-2);
+  color: var(--c13ygqyk-0);
   width: 33.333333333333336%;
   border: 1px solid red;
 }
 
-.Container_c1ugh8t9:hover {
+.c13ygqyk:hover {
   border-color: blue;
 }
 ```
 
-If we encounter a valid unit directly after the interpolation, it'll be passed to the helper so that the correct unit is used when setting the property. This allows you to write this:
+If we encounter a valid unit directly after a function interpolation, it'll be passed to the helper so that the correct unit is used when setting the property. This allows you to write this:
 
 ```js
 const Title = styled.h1`
-  font-size: ${large}px;
+  font-size: ${props => props.size}px;
 `;
 ```
 
@@ -98,15 +92,15 @@ Instead of having to write this:
 
 ```js
 const Title = styled.h1`
-  font-size: ${large + 'px'};
+  font-size: ${props => props.size + 'px'};
 `;
 ```
 
 It's necessary since if we just replaced the interpolation as is, it wouldn't be a valid syntax:
 
 ```css
-.Title_t1ugh8t9 {
-  font-size: var(--t1ugh8t9-0-0)px; /* you can't have 'px' after the `var(..)` */
+.t1aqh9tq {
+  font-size: var(--t1aqh9tq-0)px; /* you can't have 'px' after the `var(..)` */
 }
 ```
 
@@ -148,13 +142,13 @@ const Container = styled.h1`
 
 We support this usage because it allows you to use a library such as [polished.js](https://polished.js.org) which outputs object based styles along with Linaria.
 
-By default, Linaria uses WyW's `eval.strategy: "hybrid"` mode. WyW first tries to resolve values statically from Linaria processor metadata, `staticBindings`, and statically resolvable imports. If a value cannot be proven statically, WyW falls back to build-time evaluation and includes the result in the generated CSS. Since fallback evaluation runs in Node.js, you cannot use browser-specific APIs, runtime-only globals, or Node native modules such as `fs`. To keep build output consistent, avoid side effects in evaluated expressions and keep them pure.
+By default, Linaria uses WyW's `eval.strategy: "hybrid"` mode. WyW first tries to resolve values statically from Linaria processor metadata, `staticBindings`, and statically resolvable imports. If a value cannot be proven statically, WyW falls back to build-time evaluation and includes the result in the generated CSS. Since fallback evaluation runs in Node.js, do not rely on browser-specific APIs (the DOM is only emulated, see the [`happyDOM` feature](./FEATURE_FLAGS.md#happydom-feature)), runtime-only globals, or Node built-in modules such as `fs`. To keep build output consistent, avoid side effects in evaluated expressions and keep them pure.
 
-You might want to skip evaluating a certain interpolation if you're using a browser API, a global variable which is only available at runtime, or a module which breaks when evaluating in the sandbox for some reason. To skip evaluating an interpolation, you can always wrap it in a function, like so:
+You might want to skip evaluating a certain interpolation if you're using a browser API, a global variable which is only available at runtime, or a module which breaks when evaluating in the sandbox for some reason. To skip evaluating an interpolation in a `styled` tag, you can wrap it in a function, like so:
 
 ```js
 const Box = styled.h1`
-  height: ${() => window.innerHeight * 2};
+  height: ${() => window.innerHeight * 2}px;
 `;
 ```
 
@@ -168,21 +162,20 @@ Linaria relies on WyW strategies for resolving interpolated values:
 - `execute` uses evaluator-only behavior and is the compatibility escape hatch for projects that depend on build-time side effects or exact import execution order.
 - `static` is a strict validation mode that rejects fallback to evaluator execution.
 
-If an interpolated value or one of its dependencies is imported from another module, WyW processes that module according to the configured strategy. In `hybrid` mode, the imported value may be resolved statically; otherwise WyW falls back to the evaluator selected by matching `rules` from [the Linaria config](./CONFIGURATION.md#options).
+If an interpolated value or one of its dependencies is imported from another module, WyW processes that module according to the configured strategy. In `hybrid` mode, the imported value may be resolved statically; otherwise WyW falls back to the evaluator. Modules matched by a rule with the action `'ignore'` in [the Linaria config](./CONFIGURATION.md#options) are not processed.
 
-Sometimes it can be useful to implement your own strategy (it can be just a mocked version of some heavy or browser-only library). You can do it by implementing `Evaluator` function:
+To replace a heavy or browser-only library during evaluation, mock it with `importOverrides`:
 
-```typescript
-type Evaluator = (
-  filename: string, // the name of processed file
-  options: StrictOptions, // Linaria config
-  text: string, // source code
-  only: string[] | null // list of exported values or `null` for everything
-) => [string, Map<string, string[]> | null];
+```js
+module.exports = {
+  importOverrides: {
+    'some-browser-only-lib': { mock: './src/__mocks__/some-browser-only-lib.ts' },
+  },
+};
 ```
 
-The function should return an array with two elements: source code prepared for evaluation and `Map` with imported files in keys and list of the identifiers in values.
+See [`importOverrides`](https://wyw-in-js.dev/configuration#importoverrides) in the WyW-in-JS documentation.
 
 ## Bundler integration
 
-Plugins for bundlers such as webpack and Rollup use the Babel plugin internally and write the CSS text along with the sourcemap to a CSS file. The CSS file is then picked up and processed by the bundler (e.g. - `css-loader` in case of webpack) to generate the final CSS.
+Plugins for bundlers such as webpack and Rollup run the transform on each file and pass the extracted CSS, with a source map if the `sourceMap` option is on, to the bundler as a separate CSS module that the transformed code imports. The bundler then processes the CSS (e.g. `css-loader` in case of webpack) to generate the final CSS.
