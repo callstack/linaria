@@ -8,7 +8,7 @@ import postcssParse from 'postcss/lib/parse';
 
 import { locationCorrectionWalker } from './locationCorrection';
 import { captureOriginalState } from './originalState';
-import { createPlaceholder, placeholderText } from './util';
+import { createPlaceholder, endsInsideComment, placeholderText } from './util';
 
 // This function returns
 // 1) styleText with placeholders for the expressions.
@@ -22,11 +22,13 @@ const generateStyleTextWithExpressionPlaceholders = (
   node: TaggedTemplateExpression,
   sourceAsString: string
 ): {
+  expressionPlaceholderLengths: number[];
   expressionPlaceholderPrefixes: string[];
   expressionStrings: string[];
   styleText: string;
 } => {
   let styleText = '';
+  const expressionPlaceholderLengths: number[] = [];
   const expressionPlaceholderPrefixes: string[] = [];
   const expressionStrings: string[] = [];
 
@@ -49,9 +51,11 @@ const generateStyleTextWithExpressionPlaceholders = (
         const placeholder = createPlaceholder(
           i,
           sourceAsString,
-          nextTemplate.range[0]
+          nextTemplate.range[0],
+          endsInsideComment(styleText)
         );
         styleText += placeholder;
+        expressionPlaceholderLengths.push(placeholder.length);
         expressionPlaceholderPrefixes.push(
           placeholder.slice(0, placeholder.indexOf(placeholderText))
         );
@@ -62,6 +66,7 @@ const generateStyleTextWithExpressionPlaceholders = (
   return {
     styleText,
     expressionStrings,
+    expressionPlaceholderLengths,
     expressionPlaceholderPrefixes,
   };
 };
@@ -181,8 +186,12 @@ export const parse: Parser<Root | Document> = (
 
     const startIndex = node.quasi.range[0] + 1;
 
-    const { styleText, expressionStrings, expressionPlaceholderPrefixes } =
-      generateStyleTextWithExpressionPlaceholders(node, sourceAsString);
+    const {
+      styleText,
+      expressionStrings,
+      expressionPlaceholderLengths,
+      expressionPlaceholderPrefixes,
+    } = generateStyleTextWithExpressionPlaceholders(node, sourceAsString);
 
     const { deindentedStyleText, prefixOffsets, baseIndentations } =
       getDeindentedStyleTextAndOffsets(styleText, node);
@@ -215,7 +224,7 @@ export const parse: Parser<Root | Document> = (
     // TODO: stylelint relies on this existing, really unsure why.
     // it could just access root.parent to get the document...
     (root as Root & { document: Document }).document = doc;
-    const walker = locationCorrectionWalker(node, sourceAsString);
+    const walker = locationCorrectionWalker(node, expressionPlaceholderLengths);
     walker(root);
     root.walk((child) => {
       walker(child);

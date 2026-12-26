@@ -63,10 +63,19 @@ export const indexTerminator = 'z';
 
 const terminatedCharacterPattern = new RegExp(`[\\d${indexTerminator}]`);
 
+// Closed comments, and the tokens in which a `/*` does not open a comment:
+// escapes, strings and unquoted urls.
+const closedTokenPattern =
+  /\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'(?:\\[\s\S]|[^'\\])*'|url\([^"'()]*\)|\/\*[\s\S]*?\*\//g;
+
+export const endsInsideComment = (css: string): boolean =>
+  css.replace(closedTokenPattern, ' ').includes('/*');
+
 export const createPlaceholder = (
   i: number,
   sourceAsString: string,
-  indexAfterExpression: number
+  indexAfterExpression: number,
+  isInsideComment = false
 ): string => {
   const nextCharacter = sourceAsString.charAt(indexAfterExpression);
   const index = terminatedCharacterPattern.test(nextCharacter)
@@ -79,7 +88,8 @@ export const createPlaceholder = (
   if (isProperty(sourceAsString, indexAfterExpression)) {
     return `--${placeholderText}${index}`;
   }
-  if (isRuleSet(sourceAsString, indexAfterExpression)) {
+  // comments don't nest, the end of the placeholder would close the outer one
+  if (!isInsideComment && isRuleSet(sourceAsString, indexAfterExpression)) {
     return `/* ${placeholderText}:${i} */`;
   }
 

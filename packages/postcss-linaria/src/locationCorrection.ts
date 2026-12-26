@@ -2,13 +2,11 @@
 import type { TaggedTemplateExpression } from '@babel/types';
 import type { Root, Position, Document, ChildNode, AnyNode } from 'postcss';
 
-import { createPlaceholder } from './util';
-
 const correctLocation = (
   node: TaggedTemplateExpression,
   loc: Position,
   baseIndentations: Map<number, string>,
-  sourceAsString: string,
+  placeholderLengths: number[],
   prefixOffsets?: { lines: number; offset: number },
   kind: 'start' | 'end' = 'start'
 ): Position => {
@@ -46,11 +44,7 @@ const correctLocation = (
       nextQuasi.range &&
       previousQuasi.range[1] < newOffset
     ) {
-      const placeholderSize = createPlaceholder(
-        i,
-        sourceAsString,
-        nextQuasi.range[0]
-      ).length;
+      const placeholderSize = placeholderLengths[i] ?? 0;
       const exprSize =
         nextQuasi.range[0] - previousQuasi.range[1] - placeholderSize;
       const exprStartLine = previousQuasi.loc.end.line;
@@ -351,7 +345,7 @@ function computeBeforeAfter(
  */
 export function locationCorrectionWalker(
   expr: TaggedTemplateExpression,
-  sourceAsString: string
+  placeholderLengths: number[]
 ): (node: Document | Root | ChildNode) => void {
   return (node: Document | Root | ChildNode): void => {
     const root = node.root();
@@ -366,7 +360,7 @@ export function locationCorrectionWalker(
         expr,
         node.source.start,
         baseIndentations,
-        sourceAsString,
+        placeholderLengths,
         root.raws.linariaPrefixOffsets,
         'start'
       );
@@ -376,7 +370,7 @@ export function locationCorrectionWalker(
         expr,
         node.source.end,
         baseIndentations,
-        sourceAsString,
+        placeholderLengths,
         root.raws.linariaPrefixOffsets,
         'end'
       );
