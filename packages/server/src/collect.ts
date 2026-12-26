@@ -49,6 +49,9 @@ const extractClassesFromHtml = (
   return new RegExp(Array.from(htmlClasses).join('|'), 'm');
 };
 
+const bySourceOrder = (a: ChildNode, b: ChildNode) =>
+  (a.source?.start?.offset ?? 0) - (b.source?.start?.offset ?? 0);
+
 /**
  * This utility extracts critical CSS from given HTML and CSS file to be used in SSR environments
  * @param {string} html the HTML from which classes will be parsed
@@ -95,6 +98,7 @@ export default function collect(
   const criticalNodes: ChildNode[] = [];
   const otherNodes: ChildNode[] = [];
   const handledTopLevelAtRules = new Set<AtRule>();
+  const criticalLayers = new Set<AtRule>();
 
   // Whether an at-rule holds, at any depth, a rule that is not a keyframe selector
   const hasRules = (atRule: AtRule): boolean =>
@@ -143,6 +147,7 @@ export default function collect(
 
     if (criticalRule.nodes?.length) {
       criticalNodes.push(criticalRule);
+      criticalLayers.add(rule);
     }
     if (otherRule.nodes?.length) {
       otherNodes.push(otherRule);
@@ -215,8 +220,27 @@ export default function collect(
   // handled. Top-level rules and handled at-rules leave the stylesheet with their contents.
   const keyframes: AtRule[] = [];
   const otherCount = otherNodes.length;
+  const criticalCount = criticalNodes.length;
   stylesheet.each((node) => {
-    if (node.type !== 'atrule' || handledTopLevelAtRules.has(node)) {
+    if (node.type !== 'atrule') {
+      return;
+    }
+    // The first mention of a layer sets its priority, and critical is loaded first. So it has to name every layer in
+    // the order of the stylesheet, also those whose rules are all in other
+    if (node.name === 'layer' && node.params && !criticalLayers.has(node)) {
+      criticalNodes.push(
+        postcss.atRule({
+          name: node.name,
+          params: node.params,
+          raws: { before: node.raws.before },
+          source: node.source,
+        })
+      );
+      if (!node.nodes) {
+        return;
+      }
+    }
+    if (handledTopLevelAtRules.has(node)) {
       return;
     }
     if (node.name === 'keyframes') {
@@ -242,11 +266,12 @@ export default function collect(
       }
     }
   });
+  // Rules were collected first; put the at-rules back in their place in the stylesheet
   if (otherNodes.length > otherCount) {
-    // Rules were collected first; put the at-rules back in their place in the stylesheet
-    otherNodes.sort(
-      (a, b) => (a.source?.start?.offset ?? 0) - (b.source?.start?.offset ?? 0)
-    );
+    otherNodes.sort(bySourceOrder);
+  }
+  if (criticalNodes.length > criticalCount) {
+    criticalNodes.sort(bySourceOrder);
   }
 
   // Detach all top-level nodes at once, so `append` does not remove them from the stylesheet one by one
