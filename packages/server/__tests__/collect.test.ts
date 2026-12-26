@@ -647,3 +647,71 @@ test('ends a statement at-rule with a semicolon when it is the last in other', (
 
   expect(other).toBe('@import url("theme.css");');
 });
+
+describe('keeps the order of cascade layers in critical', () => {
+  test('moves a top-level @layer statement to critical', () => {
+    const css = dedent`
+      @layer base, components;
+      @layer components { .linaria { color: green; } .other { color: blue; } }
+      @layer base { a { color: red; } }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe(
+      [
+        '@layer base, components;',
+        '@layer components { .linaria { color: green; } }',
+        '@layer base { a { color: red; } }',
+      ].join('\n')
+    );
+    expect(other).toBe('@layer components { .other { color: blue; } }');
+  });
+
+  test('names a layer whose rules are all in other', () => {
+    const css = dedent`
+      @layer base { .other { color: red; } }
+      @layer components { .linaria { color: green; } }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe(
+      '@layer base;\n@layer components { .linaria { color: green; } }'
+    );
+    expect(other).toBe('@layer base { .other { color: red; } }');
+  });
+
+  test('names a layer without rules, which stays in other', () => {
+    const css = dedent`
+      @layer base { @property --size { syntax: '*'; inherits: false; } }
+      @layer components { .linaria { color: green; } }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe(
+      '@layer base;\n@layer components { .linaria { color: green; } }'
+    );
+    expect(other).toBe(
+      "@layer base { @property --size { syntax: '*'; inherits: false; } }"
+    );
+  });
+
+  test('keeps a statement after the layers that precede it', () => {
+    const css = dedent`
+      @layer components { .linaria { color: green; } }
+      @layer base, components;
+      .linaria { margin: 0; }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe(css);
+    expect(other).toBe('');
+  });
+
+  test('leaves an anonymous layer without critical rules in other', () => {
+    const css = '@layer { .other { color: red; } }';
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe('');
+    expect(other).toBe(css);
+  });
+});
