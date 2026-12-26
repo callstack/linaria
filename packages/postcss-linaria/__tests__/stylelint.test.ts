@@ -1,12 +1,13 @@
 import { resolve } from 'path';
 
+import type { Document, Root } from 'postcss';
 import stylelint, { type Config } from 'stylelint';
 
 // importing from the package would create circular dependency
 // so just import the config directly here
 // eslint-disable-next-line import/no-relative-packages
 import config from '../../stylelint-config-standard-linaria/src';
-import postcssLinaria from '../src';
+import postcssLinaria, { parse } from '../src';
 
 // note: need to run pnpm install to pick up updates from any parse/stringify changes
 describe('stylelint', () => {
@@ -138,6 +139,69 @@ describe('stylelint', () => {
     });
     expect(result.output).toEqual(source.replace('COLOR', 'color'));
   });
+
+  it('should be fixable by stylelint with an expression in a comment', async () => {
+    const source = `
+      css\`
+        /*\${expr1};*/
+        COLOR: \${expr2};
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: {
+          'comment-whitespace-inside': 'always',
+          'property-case': 'lower',
+        },
+      } as Config,
+      fix: true,
+      configBasedir,
+    });
+    expect(result.output).toEqual(
+      source
+        .replace('/*${expr1};*/', '/* ${expr1}; */')
+        .replace('COLOR', 'color')
+    );
+  });
+
+  it.each([
+    [
+      'single-line comment',
+      'const t = css`\n  /* ${truncate}; */\n  COLOR: red;\n`;',
+      3,
+    ],
+    [
+      'multi-line comment with expression on its own line',
+      'css`\n  /*\n  ${aa.bb}\n  color: blue;\n  */\n  COLOR: red;\n`;',
+      6,
+    ],
+  ])(
+    'should report accurate warning line and node offset after an expression in a %s',
+    async (_, source, expectedLine) => {
+      const result = await stylelint.lint({
+        code: source,
+        config: {
+          customSyntax: postcssLinaria,
+          rules: { 'property-case': 'lower' },
+        } as Config,
+        configBasedir,
+      });
+
+      expect(result.results[0]?.warnings).toEqual([
+        expect.objectContaining({
+          rule: 'property-case',
+          line: expectedLine,
+          column: 3,
+        }),
+      ]);
+
+      const doc = parse(source) as Document;
+      const root = doc.nodes[0] as Root;
+      expect(root.last?.source?.start?.offset).toBe(source.indexOf('COLOR'));
+    }
+  );
 
   it('should lint top-level declarations as template literal CSS', async () => {
     const source = `

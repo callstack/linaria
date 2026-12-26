@@ -322,6 +322,36 @@ describe('stringify', () => {
     expect(output).toEqual(source);
   });
 
+  // The placeholder of an expression on its own line is a comment, which must
+  // not be nested inside a comment of the source.
+  it.each([
+    ['alone', `/* \${a}; */`],
+    ['with text around it', `/* don't use \${a}1 here */`],
+    ['next to another one', `/* \${a} \${b} */\n  \${c}`],
+    ['in a multi-line comment', `/*\n  \${a}\n  color: blue;\n  */`],
+  ])('should keep an expression in a comment %s', (_, css) => {
+    const { source, ast } = createTestAst(
+      `css\`\n  ${css}\n  color: red;\n\`;`
+    );
+    const root = ast.nodes[0] as Root;
+    expect(root.nodes[0]?.type).toEqual('comment');
+    expect((root.last as Declaration).prop).toEqual('color');
+    expect(ast.toString(syntax)).toEqual(source);
+  });
+
+  it.each([
+    ['a closed comment', `/* a */`],
+    ['a string', `content: "/*";`],
+    ['a url', `background: url(a/*.png);`],
+  ])('should keep an expression on its own line after %s', (_, css) => {
+    const { source, ast } = createTestAst(
+      `css\`\n  ${css}\n  \${a}\n  color: red;\n\`;`
+    );
+    const root = ast.nodes[0] as Root;
+    expect(root.nodes[1]?.type).toEqual('comment');
+    expect(ast.toString(syntax)).toEqual(source);
+  });
+
   // https://github.com/callstack/linaria/issues/1502. The whitespace before a
   // trailing comment is not line indentation and must not grow on each pass.
   it('should keep whitespace before a trailing comment unchanged', () => {
