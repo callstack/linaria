@@ -1201,6 +1201,47 @@ describe('strategy shaker', () => {
     expect(metadata).toMatchSnapshot();
   });
 
+  it.each([
+    ['inset', 'top'],
+    ['inset-block', 'inset-block-start'],
+    ['inset-inline', 'inset-inline-end'],
+    ['margin-block', 'margin-block-start'],
+    ['margin-inline', 'margin-inline-end'],
+    ['padding-block', 'padding-block-end'],
+    ['padding-inline', 'padding-inline-start'],
+    ['border-block', 'border-block-width'],
+    ['border-inline', 'border-inline-width'],
+    ['scroll-margin-block', 'scroll-margin-block-start'],
+    ['scroll-margin-inline', 'scroll-margin-inline-end'],
+    ['scroll-padding-block', 'scroll-padding-block-end'],
+    ['scroll-padding-inline', 'scroll-padding-inline-start'],
+    ['contain-intrinsic-size', 'contain-intrinsic-height'],
+  ])(
+    'gives a higher priority in atomic css to a longhand of %s: %s',
+    async (shorthand, longhand) => {
+      const { cssText } = await transform(
+        dedent`
+      import { css } from '@linaria/atomic';
+
+      export const x = css\`
+        ${longhand}: 5px;
+      \`;
+
+      export const y = css\`
+        ${shorthand}: 1px;
+      \`;
+      `,
+        [evaluator]
+      );
+
+      const getSelector = (property: string) =>
+        cssText!.match(new RegExp(`(\\S+)\\{${property}:`))?.[1];
+
+      expect(getSelector(shorthand)).toMatch(/^\.[^.]+$/);
+      expect(getSelector(longhand)).toMatch(/^(\.[^.]+)\1$/);
+    }
+  );
+
   it('compiles atomic css with !important', async () => {
     const { code, metadata } = await transform(
       dedent`
