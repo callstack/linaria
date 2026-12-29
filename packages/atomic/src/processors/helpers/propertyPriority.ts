@@ -23,6 +23,11 @@ const shorthandProperties = {
     'background-size',
   ],
   border: ['border-color', 'border-style', 'border-width'],
+  'border-block': [
+    'border-block-color',
+    'border-block-style',
+    'border-block-width',
+  ],
   'border-block-end': [
     'border-block-end-color',
     'border-block-end-style',
@@ -50,6 +55,11 @@ const shorthandProperties = {
     'border-image-slice',
     'border-image-source',
     'border-image-width',
+  ],
+  'border-inline': [
+    'border-inline-color',
+    'border-inline-style',
+    'border-inline-width',
   ],
   'border-inline-end': [
     'border-inline-end-color',
@@ -96,6 +106,11 @@ const shorthandProperties = {
     'column-rule-color',
   ],
   columns: ['column-count', 'column-width'],
+  'contain-intrinsic-size': [
+    'contain-intrinsic-height',
+    'contain-intrinsic-width',
+  ],
+  container: ['container-name', 'container-type'],
   flex: ['flex-grow', 'flex-shrink', 'flex-basis'],
   'flex-flow': ['flex-direction', 'flex-wrap'],
   font: [
@@ -129,8 +144,13 @@ const shorthandProperties = {
     'grid-template-columns',
     'grid-template-rows',
   ],
+  inset: ['top', 'right', 'bottom', 'left'],
+  'inset-block': ['inset-block-end', 'inset-block-start'],
+  'inset-inline': ['inset-inline-end', 'inset-inline-start'],
   'list-style': ['list-style-image', 'list-style-position', 'list-style-type'],
   margin: ['margin-bottom', 'margin-left', 'margin-right', 'margin-top'],
+  'margin-block': ['margin-block-end', 'margin-block-start'],
+  'margin-inline': ['margin-inline-end', 'margin-inline-start'],
   mask: [
     'mask-clip',
     'mask-composite',
@@ -151,6 +171,8 @@ const shorthandProperties = {
   outline: ['outline-color', 'outline-style', 'outline-width'],
   overflow: ['overflow-x', 'overflow-y'],
   padding: ['padding-bottom', 'padding-left', 'padding-right', 'padding-top'],
+  'padding-block': ['padding-block-end', 'padding-block-start'],
+  'padding-inline': ['padding-inline-end', 'padding-inline-start'],
   'place-content': ['align-content', 'justify-content'],
   'place-items': ['align-items', 'justify-items'],
   'place-self': ['align-self', 'justify-self'],
@@ -160,11 +182,27 @@ const shorthandProperties = {
     'scroll-margin-right',
     'scroll-margin-top',
   ],
+  'scroll-margin-block': [
+    'scroll-margin-block-end',
+    'scroll-margin-block-start',
+  ],
+  'scroll-margin-inline': [
+    'scroll-margin-inline-end',
+    'scroll-margin-inline-start',
+  ],
   'scroll-padding': [
     'scroll-padding-bottom',
     'scroll-padding-left',
     'scroll-padding-right',
     'scroll-padding-top',
+  ],
+  'scroll-padding-block': [
+    'scroll-padding-block-end',
+    'scroll-padding-block-start',
+  ],
+  'scroll-padding-inline': [
+    'scroll-padding-inline-end',
+    'scroll-padding-inline-start',
   ],
   'text-decoration': [
     'text-decoration-color',
@@ -174,6 +212,7 @@ const shorthandProperties = {
   ],
   'text-emphasis': ['text-emphasis-color', 'text-emphasis-style'],
   transition: [
+    'transition-behavior',
     'transition-delay',
     'transition-duration',
     'transition-property',
