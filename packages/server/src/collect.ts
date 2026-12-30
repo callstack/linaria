@@ -25,7 +25,8 @@ const extractClassesFromHtml = (
 ): RegExp => {
   const htmlClasses = new Set<string>();
   // Unquoted values stop at a backslash: in HTML serialized into a JS string, `class=\"a\"` is not a class `\`
-  const regex = /\s+class=(?:"([^"]*)"|'([^']*)'|([^\s"'=<>`\\]+))/g;
+  const regex =
+    /[\t\n\f\r ]class[\t\n\f\r ]*=[\t\n\f\r ]*(?:"([^"]*)"|'([^']*)'|([^\t\n\f\r "'=<>`\\]+))/gi;
   let match = regex.exec(html);
   const ignoredClassesDeduped = new Set(ignoredClasses);
 
