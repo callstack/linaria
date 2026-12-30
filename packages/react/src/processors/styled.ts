@@ -32,7 +32,10 @@ import { sync as resolveSync } from 'resolve';
 
 const isNotNull = <T>(x: T | null): x is T => x !== null;
 
-const allTagsSet = new Set([...html.elements.html, html.elements.svg]);
+const allTagsSet = new Set<string>([
+  ...html.elements.html,
+  ...html.elements.svg,
+]);
 
 export type WrappedNode =
   | string
