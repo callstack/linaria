@@ -348,15 +348,29 @@ const selectorsOf = (css: string) => {
   return selectors;
 };
 
-test.each(['class="hero"', "class='hero'", 'class=hero'])(
-  'collects critical CSS for %s',
-  (attribute) => {
-    const markup = `<main class="shell"><h1 ${attribute}>Headline</h1></main>`;
-    const css = '.shell {}\n.hero {}\n.unrelated {}';
+test.each([
+  'class="hero"',
+  "class='hero'",
+  'class=hero',
+  'class = "hero"',
+  "class\t=\n'hero'",
+  'ClAsS=hero',
+  'CLASS = hero',
+])('collects critical CSS for %s', (attribute) => {
+  const markup = `<main class="shell"><h1 ${attribute}>Headline</h1></main>`;
+  const css = '.shell {}\n.hero {}\n.unrelated {}';
 
-    const { critical, other } = collect(markup, css);
-    expect(selectorsOf(critical)).toEqual(['.shell', '.hero']);
-    expect(selectorsOf(other)).toEqual(['.unrelated']);
+  const { critical, other } = collect(markup, css);
+  expect(selectorsOf(critical)).toEqual(['.shell', '.hero']);
+  expect(selectorsOf(other)).toEqual(['.unrelated']);
+});
+
+test.each(['data-class="hero"', 'class\u00a0="hero"', 'class=hero\u00a0other'])(
+  'does not extract hero from %s',
+  (attribute) => {
+    const { critical, other } = collect(`<div ${attribute}></div>`, '.hero {}');
+    expect(critical).toBe('');
+    expect(selectorsOf(other)).toEqual(['.hero']);
   }
 );
 
