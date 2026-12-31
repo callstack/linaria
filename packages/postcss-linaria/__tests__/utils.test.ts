@@ -63,6 +63,7 @@ describe('createPlaceholder', () => {
     'css`.a { color: ${x}; } .b { color: red; }`',
     'css`.a { color: ${x} } .b { color: red; }`',
     'css`color: ${x}; &:hover { color: red; }`',
+    'css`\n  color: ${x}; &:hover {\n    color: red;\n  }\n`',
   ])(
     'should not classify a value followed by another rule on the same line as a selector: %s',
     (sourceAsString) => {
@@ -75,6 +76,7 @@ describe('createPlaceholder', () => {
   it.each([
     'const a = css`color: ${c};`; const f = () => { return 1; };',
     'const a = css`color: ${c}`; const f = () => { return 1; };',
+    'const a = css`color: ${c}`; const f = () => {\n  return 1;\n};',
     '<div className={css`color: ${c}`} style={{ margin: 0 }} />',
   ])(
     'should not count JS/JSX braces after a closing backtick on the same line: %s',
@@ -82,6 +84,25 @@ describe('createPlaceholder', () => {
       const indexAfterExpression = sourceAsString.indexOf('}') + 1;
       const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
       expect(result).toEqual(`${placeholderText}0`);
+    }
+  );
+
+  it.each([
+    ['css`.${title} { color: red; }`', `${placeholderText}0`],
+    ['css`#${id} { color: red; }`', `${placeholderText}0`],
+    ['css`.col-${a}5 { color: red; }`', `${placeholderText}0z`],
+    ['css`@keyframes ${name} { from { opacity: 0; } }`', `${placeholderText}0`],
+    ['css`[data-x=${v}] { color: red; }`', `${placeholderText}0`],
+    ['css`[data-x="${v}"] { color: red; }`', `${placeholderText}0`],
+    ['css`@media (min-width: ${bp}) { color: red; }`', `${placeholderText}0`],
+    ['css`div:${pseudo} { color: red; }`', `${placeholderText}0`],
+    ['css`div:nth-child(${n}) { color: red; }`', `${placeholderText}0`],
+  ])(
+    'should not prefix a dot for prefixed or at-rule expressions: %s',
+    (sourceAsString, expected) => {
+      const indexAfterExpression = sourceAsString.indexOf('}') + 1;
+      const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
+      expect(result).toEqual(expected);
     }
   );
 

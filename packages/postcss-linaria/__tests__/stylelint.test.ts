@@ -163,6 +163,34 @@ describe('stylelint', () => {
     expect(result.output).toEqual(source.replace('COLOR', 'color'));
   });
 
+  it('should not error on single-line rules with prefixed or at-rule expressions', async () => {
+    const source = `
+      css\`
+        .\${title} { color: red; }
+
+        #\${id} { color: red; }
+
+        .col-\${a}5 { color: red; }
+
+        @keyframes \${name} { from { opacity: 0; } }
+
+        [data-x="\${v}"] { color: red; }
+
+        @media (min-width: \${bp}) { color: red; }
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        ...config,
+        customSyntax: postcssLinaria,
+      } as Config,
+      configBasedir,
+    });
+    expect(result.results[0]?.warnings).toEqual([]);
+    expect(result.errored).toEqual(false);
+  });
+
   it('should lint top-level declarations as template literal CSS', async () => {
     const source = `
 import { css } from '@linaria/core';

@@ -17,7 +17,50 @@ const getLine = (sourceAsString: string, indexAfterExpression: number) => {
   };
 };
 
-const hasSingleLineBlock = (restOfLine: string) => {
+const getExpressionStartInLine = (
+  line: string,
+  indexAfterExpressionInLine: number
+) => {
+  let depth = 0;
+
+  for (let i = indexAfterExpressionInLine - 1; i >= 0; i -= 1) {
+    if (line[i] === '}') {
+      depth += 1;
+    } else if (line[i] === '{') {
+      depth -= 1;
+      if (depth === 0 && line[i - 1] === '$') {
+        return i - 1;
+      }
+    }
+  }
+
+  return -1;
+};
+
+const hasSelectorPrefixOrAtRule = (
+  line: string,
+  indexAfterExpressionInLine: number
+) => {
+  const exprStart = getExpressionStartInLine(line, indexAfterExpressionInLine);
+  if (exprStart === -1) {
+    return false;
+  }
+
+  const beforeExpr = line.slice(0, exprStart);
+  let segmentStart = 0;
+  for (let i = beforeExpr.length - 1; i >= 0; i -= 1) {
+    const ch = beforeExpr[i];
+    if (ch === '`' || ch === '{' || ch === '}' || ch === ';') {
+      segmentStart = i + 1;
+      break;
+    }
+  }
+
+  const prelude = beforeExpr.slice(segmentStart);
+  return /[.#:[=("'a-zA-Z0-9_-]$/.test(prelude) || /^\s*@/.test(prelude);
+};
+
+const hasSelectorBlock = (restOfLine: string) => {
   let hasOpenBrace = false;
   let exprDepth = 0;
 
@@ -44,7 +87,7 @@ const hasSingleLineBlock = (restOfLine: string) => {
     }
   }
 
-  return false;
+  return hasOpenBrace;
 };
 
 const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
@@ -52,10 +95,10 @@ const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
     sourceAsString,
     indexAfterExpression
   );
-  const isSingleLineRule = hasSingleLineBlock(
-    line.slice(indexAfterExpressionInLine)
-  );
-  return isSingleLineRule || /\{\r?\n$/.test(line);
+  if (hasSelectorPrefixOrAtRule(line, indexAfterExpressionInLine)) {
+    return false;
+  }
+  return hasSelectorBlock(line.slice(indexAfterExpressionInLine));
 };
 
 const isProperty = (sourceAsString: string, indexAfterExpression: number) => {
