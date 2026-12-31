@@ -106,11 +106,9 @@ function preprocessor() {
               },
               name: rule.displayName,
             });
-
-            generatedLineNumber += 1;
           }
 
-          generatedLineNumber += ruleText.split('\n').length + 2;
+          generatedLineNumber += ruleText.split('\n').length + 1;
           return ruleText;
         })
         .join('\n\n');
