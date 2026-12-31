@@ -139,6 +139,30 @@ describe('stylelint', () => {
     expect(result.output).toEqual(source.replace('COLOR', 'color'));
   });
 
+  it('should fix a single-line rule with a selector expression', async () => {
+    const source = `
+      const expr1 = '.foo';
+      const expr2 = 'black';
+      css\`
+        \${expr1} { COLOR: \${expr2}; }
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: {
+          'property-case': 'lower',
+          'selector-max-type': 0,
+        },
+      } as Config,
+      fix: true,
+      configBasedir,
+    });
+    expect(result.errored).toEqual(false);
+    expect(result.output).toEqual(source.replace('COLOR', 'color'));
+  });
+
   it('should lint top-level declarations as template literal CSS', async () => {
     const source = `
 import { css } from '@linaria/core';

@@ -1,21 +1,60 @@
 const getLine = (sourceAsString: string, indexAfterExpression: number) => {
-  const begginningOfLineIndex =
-    sourceAsString.lastIndexOf('\n', indexAfterExpression) || 0;
-  const endOfLineIndex =
-    sourceAsString.indexOf('\n', indexAfterExpression - 1) || Infinity;
+  const lastNewlineIndex = sourceAsString.lastIndexOf(
+    '\n',
+    indexAfterExpression
+  );
+  const beginningOfLineIndex = lastNewlineIndex === -1 ? 0 : lastNewlineIndex;
+  const nextNewlineIndex = sourceAsString.indexOf(
+    '\n',
+    indexAfterExpression - 1
+  );
+  const endOfLineIndex = nextNewlineIndex === -1 ? Infinity : nextNewlineIndex;
   const indexAfterExpressionInLine =
-    indexAfterExpression - begginningOfLineIndex;
+    indexAfterExpression - beginningOfLineIndex;
   return {
-    line: sourceAsString.substring(begginningOfLineIndex, endOfLineIndex + 1),
+    line: sourceAsString.substring(beginningOfLineIndex, endOfLineIndex + 1),
     indexAfterExpressionInLine,
   };
 };
 
+const hasSingleLineBlock = (restOfLine: string) => {
+  let hasOpenBrace = false;
+  let exprDepth = 0;
+
+  for (let i = 0; i < restOfLine.length; i += 1) {
+    if (exprDepth === 0 && restOfLine[i] === '\\') {
+      i += 1;
+    } else if (restOfLine[i] === '$' && restOfLine[i + 1] === '{') {
+      exprDepth += 1;
+      i += 1;
+    } else if (exprDepth > 0) {
+      if (restOfLine[i] === '{') {
+        exprDepth += 1;
+      } else if (restOfLine[i] === '}') {
+        exprDepth -= 1;
+      }
+    } else if (restOfLine[i] === '`') {
+      return false;
+    } else if (restOfLine[i] === '{') {
+      hasOpenBrace = true;
+    } else if (restOfLine[i] === '}') {
+      return hasOpenBrace;
+    } else if (restOfLine[i] === ';' && !hasOpenBrace) {
+      return false;
+    }
+  }
+
+  return false;
+};
+
 const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
-  const { line } = getLine(sourceAsString, indexAfterExpression);
-  const isSingleLineRule =
-    line.indexOf('{', indexAfterExpression) > 0 &&
-    line.indexOf('}', indexAfterExpression) > 0;
+  const { line, indexAfterExpressionInLine } = getLine(
+    sourceAsString,
+    indexAfterExpression
+  );
+  const isSingleLineRule = hasSingleLineBlock(
+    line.slice(indexAfterExpressionInLine)
+  );
   return isSingleLineRule || /\{\r?\n$/.test(line);
 };
 
