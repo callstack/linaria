@@ -19,6 +19,25 @@ function escapeRegex(string: string) {
   return string.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
+/**
+ * Resolves [CSS escapes](https://www.w3.org/TR/css-syntax-3/#consume-escaped-code-point) in a selector,
+ * so that class names in it read as they do in HTML: `.md\:flex` becomes `.md:flex`.
+ */
+function unescapeSelector(selector: string) {
+  return selector.replace(
+    /\\(?:([\da-f]{1,6})(?:\r\n|[\t\n\f\r ])?|([^\n\f\r]))/gi,
+    (_, hex: string | undefined, char: string) => {
+      if (hex === undefined) return char;
+      const codePoint = parseInt(hex, 16);
+      const isInvalid =
+        codePoint === 0 ||
+        (codePoint >= 0xd800 && codePoint <= 0xdfff) ||
+        codePoint > 0x10ffff;
+      return isInvalid ? '\ufffd' : String.fromCodePoint(codePoint);
+    }
+  );
+}
+
 const extractClassesFromHtml = (
   html: string,
   ignoredClasses: string[]
@@ -33,10 +52,8 @@ const extractClassesFromHtml = (
     const classAttribute = match[1] ?? match[2] ?? match[3];
     // HTML separates classes with ASCII whitespace only: `\s` would also split on U+00A0 and other Unicode spaces
     classAttribute.split(/[\t\n\f\r ]+/).forEach((className) => {
-      // eslint-disable-next-line no-param-reassign
-      className = escapeRegex(className);
       if (className !== '' && !ignoredClassesDeduped.has(className)) {
-        htmlClasses.add(className);
+        htmlClasses.add(escapeRegex(className));
       }
     });
     match = regex.exec(html);
@@ -80,11 +97,15 @@ export default function collect(
   const isCritical = (rule: ChildNode) => {
     // Only check class names selectors
     if ('selector' in rule && rule.selector.startsWith('.')) {
+      const selector = unescapeSelector(rule.selector);
+      // `blockedClasses` could only match an escaped class when given as it is written in CSS: keep that working
       const isExcluded =
-        blockedClasses.length > 0 && blockedClassesRegExp.test(rule.selector);
+        blockedClasses.length > 0 &&
+        (blockedClassesRegExp.test(selector) ||
+          blockedClassesRegExp.test(rule.selector));
       if (isExcluded) return false;
 
-      return htmlClassesRegExp.test(rule.selector);
+      return htmlClassesRegExp.test(selector);
     }
 
     return true;

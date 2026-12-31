@@ -360,6 +360,67 @@ test.each(['class="hero"', "class='hero'", 'class=hero'])(
   }
 );
 
+test.each([
+  ['md:flex', '.md\\:flex'],
+  ['w-1/2', '.w-1\\/2:hover'],
+  ['p-1.5', '.p-1\\.5 > .icon'],
+  ['w-[calc(100%-1rem)]', '.w-\\[calc\\(100\\%-1rem\\)\\]'],
+  ['2xl:p-4', '.\\32xl\\:p-4'],
+  ['4col', '.\\34 col'],
+  ['a:b', '.a\\00003ab'],
+  ['caf\u00e9', '.caf\\e9'],
+  ['a\\b', '.a\\\\b'],
+  ['a\ufffdb', '.a\\0 b'],
+])(
+  'collects critical CSS for the class %s of the selector %s',
+  (name, selector) => {
+    const css = `${selector} { color: red; }\n@media print { ${selector} { color: blue; } }\n.unrelated {}`;
+
+    const { critical, other } = collect(`<p class="${name}"></p>`, css);
+    // postcss keeps the space that ends a hexadecimal escape
+    const criticalSelectors = selectorsOf(critical).map((s) => s.trim());
+    expect(criticalSelectors).toEqual([selector, selector]);
+    expect(selectorsOf(other)).toEqual(['.unrelated']);
+  }
+);
+
+test('does not mark an escaped selector as critical for another class', () => {
+  const css = '.md\\:flex {}\n.p-1\\.5 {}\n.\\110000 {}';
+
+  const { critical, other } = collect(
+    '<p class="sm:flex p-115 md-flex"></p>',
+    css
+  );
+  expect(critical).toBe('');
+  expect(other).toBe(css);
+});
+
+test('does not match an ignored class with special characters', () => {
+  const css = '.p-1\\.5 {}\n.w-\\[10px\\] {}\n.lily {}';
+
+  const markup = '<p class="p-1.5 w-[10px] lily"></p>';
+  expect(collect(markup, css).other).toBe('');
+
+  const { critical, other } = collect(markup, css, {
+    ignoredClasses: ['p-1.5', 'w-[10px]'],
+  });
+  expect(selectorsOf(critical)).toEqual(['.lily']);
+  expect(selectorsOf(other)).toEqual(['.p-1\\.5', '.w-\\[10px\\]']);
+});
+
+test.each(['md:flex', 'md\\:flex'])(
+  'does not match a selector with the blocked class %s',
+  (blockedClass) => {
+    const css = '.md\\:flex {}\n.flex {}';
+
+    const { critical, other } = collect('<p class="md:flex flex"></p>', css, {
+      blockedClasses: [blockedClass],
+    });
+    expect(critical).toBe('.flex {}');
+    expect(other).toBe('.md\\:flex {}');
+  }
+);
+
 test('does not take escaped quotes in serialized HTML for an unquoted class', () => {
   // HTML in a JSON string, as in data passed to the client for hydration
   const markup =
