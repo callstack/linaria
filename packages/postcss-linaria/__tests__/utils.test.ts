@@ -97,12 +97,38 @@ describe('createPlaceholder', () => {
     ['css`@media (min-width: ${bp}) { color: red; }`', `${placeholderText}0`],
     ['css`div:${pseudo} { color: red; }`', `${placeholderText}0`],
     ['css`div:nth-child(${n}) { color: red; }`', `${placeholderText}0`],
+    ['css`div:lang(${lang}) { color: red; }`', `${placeholderText}0`],
+    ['css`div:dir(${dir}) { color: red; }`', `${placeholderText}0`],
   ])(
     'should not prefix a dot for prefixed or at-rule expressions: %s',
     (sourceAsString, expected) => {
       const indexAfterExpression = sourceAsString.indexOf('}') + 1;
       const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
       expect(result).toEqual(expected);
+    }
+  );
+
+  it('should not prefix a dot for a second expression in an at-rule prelude', () => {
+    const sourceAsString =
+      'css`@media (min-width: ${a}) and (max-width: ${b}) { color: red; }`';
+    const firstIndexAfterExpression = sourceAsString.indexOf('}') + 1;
+    const secondIndexAfterExpression =
+      sourceAsString.indexOf('}', firstIndexAfterExpression) + 1;
+    expect(
+      createPlaceholder(1, sourceAsString, secondIndexAfterExpression)
+    ).toEqual(`${placeholderText}1`);
+  });
+
+  it.each([
+    'css`div${Title} { color: red; }`',
+    'css`&:not(${Title}) { color: red; }`',
+    'css`:is(${Title}) { color: red; }`',
+  ])(
+    'should keep dot prefix for compound and selector-list pseudo-class expressions: %s',
+    (sourceAsString) => {
+      const indexAfterExpression = sourceAsString.indexOf('}') + 1;
+      const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
+      expect(result).toEqual(`.${placeholderText}0`);
     }
   );
 

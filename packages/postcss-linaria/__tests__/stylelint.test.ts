@@ -177,6 +177,8 @@ describe('stylelint', () => {
         [data-x="\${v}"] { color: red; }
 
         @media (min-width: \${bp}) { color: red; }
+
+        @media (min-width: \${a}) and (max-width: \${b}) { color: red; }
       \`;
     `;
     const result = await stylelint.lint({
@@ -184,6 +186,31 @@ describe('stylelint', () => {
       config: {
         ...config,
         customSyntax: postcssLinaria,
+      } as Config,
+      configBasedir,
+    });
+    expect(result.results[0]?.warnings).toEqual([]);
+    expect(result.errored).toEqual(false);
+  });
+
+  it('should keep class placeholders for compound and functional selector expressions', async () => {
+    const source = `
+      css\`
+        div\${Title} { color: red; }
+
+        &:not(\${Title}) { color: red; }
+
+        :is(\${Title}) { color: red; }
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: {
+          'selector-type-no-unknown': true,
+          'selector-max-type': 1,
+        },
       } as Config,
       configBasedir,
     });

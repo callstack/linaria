@@ -50,14 +50,26 @@ const hasSelectorPrefixOrAtRule = (
   let segmentStart = 0;
   for (let i = beforeExpr.length - 1; i >= 0; i -= 1) {
     const ch = beforeExpr[i];
-    if (ch === '`' || ch === '{' || ch === '}' || ch === ';') {
+    if (ch === '}') {
+      const prevExprStart = getExpressionStartInLine(beforeExpr, i + 1);
+      if (prevExprStart !== -1) {
+        i = prevExprStart;
+      } else {
+        segmentStart = i + 1;
+        break;
+      }
+    } else if (ch === '`' || ch === '{' || ch === ';') {
       segmentStart = i + 1;
       break;
     }
   }
 
   const prelude = beforeExpr.slice(segmentStart);
-  return /[.#:[=("'a-zA-Z0-9_-]$/.test(prelude) || /^\s*@/.test(prelude);
+  return (
+    /[.#:[="'_-]$/.test(prelude) ||
+    /:(?:nth-[a-z-]+|lang|dir)\($/.test(prelude) ||
+    /^\s*@/.test(prelude)
+  );
 };
 
 const hasSelectorBlock = (restOfLine: string) => {
