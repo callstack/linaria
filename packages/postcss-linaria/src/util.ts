@@ -17,19 +17,19 @@ const getLine = (sourceAsString: string, indexAfterExpression: number) => {
   };
 };
 
-const getExpressionStartInLine = (
-  line: string,
-  indexAfterExpressionInLine: number
+const getExpressionStart = (
+  sourceAsString: string,
+  indexAfterExpression: number
 ) => {
   let depth = 0;
 
-  for (let i = indexAfterExpressionInLine - 1; i >= 0; i -= 1) {
-    if (line[i] === '}') {
+  for (let i = indexAfterExpression - 1; i >= 0; i -= 1) {
+    if (sourceAsString[i] === '}') {
       depth += 1;
-    } else if (line[i] === '{') {
+    } else if (sourceAsString[i] === '{') {
       depth -= 1;
       if (depth === 0) {
-        return line[i - 1] === '$' ? i - 1 : -1;
+        return sourceAsString[i - 1] === '$' ? i - 1 : -1;
       }
     }
   }
@@ -44,7 +44,7 @@ const isInsideNonSelectorFunctionalPseudo = (prelude: string) => {
   for (let i = prelude.length - 1; i >= 0; i -= 1) {
     const ch = prelude[i];
     if (ch === '}') {
-      const prevExprStart = getExpressionStartInLine(prelude, i + 1);
+      const prevExprStart = getExpressionStart(prelude, i + 1);
       if (prevExprStart !== -1) {
         i = prevExprStart;
       }
@@ -68,20 +68,19 @@ const isInsideNonSelectorFunctionalPseudo = (prelude: string) => {
 };
 
 const getExpressionPrelude = (
-  line: string,
-  indexAfterExpressionInLine: number
+  sourceAsString: string,
+  indexAfterExpression: number
 ) => {
-  const exprStart = getExpressionStartInLine(line, indexAfterExpressionInLine);
+  const exprStart = getExpressionStart(sourceAsString, indexAfterExpression);
   if (exprStart === -1) {
     return null;
   }
 
-  const beforeExpr = line.slice(0, exprStart);
   let segmentStart = 0;
-  for (let i = beforeExpr.length - 1; i >= 0; i -= 1) {
-    const ch = beforeExpr[i];
+  for (let i = exprStart - 1; i >= 0; i -= 1) {
+    const ch = sourceAsString[i];
     if (ch === '}') {
-      const prevExprStart = getExpressionStartInLine(beforeExpr, i + 1);
+      const prevExprStart = getExpressionStart(sourceAsString, i + 1);
       if (prevExprStart !== -1) {
         i = prevExprStart;
       } else {
@@ -94,16 +93,19 @@ const getExpressionPrelude = (
     }
   }
 
-  return beforeExpr.slice(segmentStart);
+  return sourceAsString.slice(segmentStart, exprStart);
 };
 
 const hasSelectorPrefix = (prelude: string) => /[.#:[="'_-]$/.test(prelude);
 
+const isAtRulePrelude = (prelude: string) =>
+  /(?:^|\n)\s*@/.test(prelude.replace(/\/\*[\s\S]*?\*\//g, ''));
+
 const hasSelectorPrefixOrAtRule = (
-  line: string,
-  indexAfterExpressionInLine: number
+  sourceAsString: string,
+  indexAfterExpression: number
 ) => {
-  const prelude = getExpressionPrelude(line, indexAfterExpressionInLine);
+  const prelude = getExpressionPrelude(sourceAsString, indexAfterExpression);
   if (prelude === null) {
     return false;
   }
@@ -111,7 +113,7 @@ const hasSelectorPrefixOrAtRule = (
   return (
     hasSelectorPrefix(prelude) ||
     isInsideNonSelectorFunctionalPseudo(prelude) ||
-    /^\s*@/.test(prelude)
+    isAtRulePrelude(prelude)
   );
 };
 
@@ -146,13 +148,13 @@ const hasSelectorBlock = (restOfLine: string) => {
 };
 
 const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
+  if (hasSelectorPrefixOrAtRule(sourceAsString, indexAfterExpression)) {
+    return false;
+  }
   const { line, indexAfterExpressionInLine } = getLine(
     sourceAsString,
     indexAfterExpression
   );
-  if (hasSelectorPrefixOrAtRule(line, indexAfterExpressionInLine)) {
-    return false;
-  }
   return hasSelectorBlock(line.slice(indexAfterExpressionInLine));
 };
 
@@ -160,17 +162,15 @@ const isProperty = (sourceAsString: string, indexAfterExpression: number) => {
   if (sourceAsString[indexAfterExpression] !== ':') {
     return false;
   }
-  const { line, indexAfterExpressionInLine } = getLine(
-    sourceAsString,
-    indexAfterExpression
-  );
-  const prelude = getExpressionPrelude(line, indexAfterExpressionInLine);
-  if (
-    prelude !== null &&
-    hasSelectorPrefix(prelude) &&
-    hasSelectorBlock(line.slice(indexAfterExpressionInLine))
-  ) {
-    return false;
+  const prelude = getExpressionPrelude(sourceAsString, indexAfterExpression);
+  if (prelude !== null && hasSelectorPrefix(prelude)) {
+    const { line, indexAfterExpressionInLine } = getLine(
+      sourceAsString,
+      indexAfterExpression
+    );
+    if (hasSelectorBlock(line.slice(indexAfterExpressionInLine))) {
+      return false;
+    }
   }
   return true;
 };

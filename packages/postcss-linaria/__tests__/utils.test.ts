@@ -186,6 +186,47 @@ describe('createPlaceholder', () => {
     );
   });
 
+  it.each([
+    [
+      'multi-line @media prelude',
+      'css`\n@media (min-width: ${a})\n  and (max-width: ${b}) { color: red; }\n`',
+      '${b}',
+    ],
+    [
+      'multi-line expression inside @media prelude',
+      'css`\n@media (min-width: ${\n  a\n}) and (max-width: ${b}) { color: red; }\n`',
+      '${b}',
+    ],
+    [
+      'multi-line expression after selector prefix',
+      'css`\n.${\n  title\n} { color: red; }\n`',
+      '${\n  title\n}',
+    ],
+    [
+      'multi-line expression after selector prefix before pseudo-class',
+      'css`\n.${\n  title\n}:hover { color: red; }\n`',
+      '${\n  title\n}',
+    ],
+    [
+      'comment before @media prelude',
+      'css`\n/* comment */ @media (min-width: ${a}) { color: red; }\n`',
+      '${a}',
+    ],
+    [
+      'preceding ruleset expression before @media prelude',
+      'css`\n${mixin}\n@media (min-width: ${a}) { color: red; }\n`',
+      '${a}',
+    ],
+  ])(
+    'should not treat %s as a bare selector or property',
+    (_label, sourceAsString, expr) => {
+      const indexAfterExpression = sourceAsString.indexOf(expr) + expr.length;
+      expect(
+        createPlaceholder(0, sourceAsString, indexAfterExpression)
+      ).toEqual(`${placeholderText}0`);
+    }
+  );
+
   it('should create a placeholder for a property expression', () => {
     const expressionCounter = 0;
     const sourceAsString = `

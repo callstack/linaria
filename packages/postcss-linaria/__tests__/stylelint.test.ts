@@ -244,6 +244,38 @@ describe('stylelint', () => {
     expect(result.errored).toEqual(false);
   });
 
+  it('should lint multi-line @media preludes and multi-line prefixed selector expressions', async () => {
+    const source = `
+      import { css } from '@linaria/core';
+
+      const styles = css\`
+        @media (min-width: \${a})
+          and (max-width: \${b}) { color: red; }
+
+        @media (min-width: \${
+          a
+        }) and (max-width: \${b}) { color: red; }
+
+        .\${
+          title
+        } { color: red; }
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: {
+          'selector-class-pattern': '^[a-z][a-z0-9-]*$',
+          'selector-type-no-unknown': true,
+        },
+      } as Config,
+      configBasedir,
+    });
+    expect(result.results[0]?.warnings).toEqual([]);
+    expect(result.errored).toEqual(false);
+  });
+
   it('should lint top-level declarations as template literal CSS', async () => {
     const source = `
 import { css } from '@linaria/core';
