@@ -67,13 +67,13 @@ const isInsideNonSelectorFunctionalPseudo = (prelude: string) => {
   return false;
 };
 
-const hasSelectorPrefixOrAtRule = (
+const getExpressionPrelude = (
   line: string,
   indexAfterExpressionInLine: number
 ) => {
   const exprStart = getExpressionStartInLine(line, indexAfterExpressionInLine);
   if (exprStart === -1) {
-    return false;
+    return null;
   }
 
   const beforeExpr = line.slice(0, exprStart);
@@ -94,9 +94,22 @@ const hasSelectorPrefixOrAtRule = (
     }
   }
 
-  const prelude = beforeExpr.slice(segmentStart);
+  return beforeExpr.slice(segmentStart);
+};
+
+const hasSelectorPrefix = (prelude: string) => /[.#:[="'_-]$/.test(prelude);
+
+const hasSelectorPrefixOrAtRule = (
+  line: string,
+  indexAfterExpressionInLine: number
+) => {
+  const prelude = getExpressionPrelude(line, indexAfterExpressionInLine);
+  if (prelude === null) {
+    return false;
+  }
+
   return (
-    /[.#:[="'_-]$/.test(prelude) ||
+    hasSelectorPrefix(prelude) ||
     isInsideNonSelectorFunctionalPseudo(prelude) ||
     /^\s*@/.test(prelude)
   );
@@ -144,7 +157,22 @@ const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
 };
 
 const isProperty = (sourceAsString: string, indexAfterExpression: number) => {
-  return sourceAsString[indexAfterExpression] === ':';
+  if (sourceAsString[indexAfterExpression] !== ':') {
+    return false;
+  }
+  const { line, indexAfterExpressionInLine } = getLine(
+    sourceAsString,
+    indexAfterExpression
+  );
+  const prelude = getExpressionPrelude(line, indexAfterExpressionInLine);
+  if (
+    prelude !== null &&
+    hasSelectorPrefix(prelude) &&
+    hasSelectorBlock(line.slice(indexAfterExpressionInLine))
+  ) {
+    return false;
+  }
+  return true;
 };
 
 // no ':' or '{' on the line

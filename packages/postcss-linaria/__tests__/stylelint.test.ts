@@ -218,6 +218,32 @@ describe('stylelint', () => {
     expect(result.errored).toEqual(false);
   });
 
+  it('should lint prefixed selectors with pseudo-classes/elements and @media feature expressions', async () => {
+    const source = `
+      import { css } from '@linaria/core';
+
+      const styles = css\`
+        .\${title}:hover { color: red; }
+
+        #\${id}::before { content: ""; }
+
+        .col-\${a}:hover { color: red; }
+
+        @media (\${feature}: 100px) { .a { color: red; } }
+      \`;
+    `;
+    const result = await stylelint.lint({
+      code: source,
+      config: {
+        ...config,
+        customSyntax: postcssLinaria,
+      } as Config,
+      configBasedir,
+    });
+    expect(result.results[0]?.warnings).toEqual([]);
+    expect(result.errored).toEqual(false);
+  });
+
   it('should lint top-level declarations as template literal CSS', async () => {
     const source = `
 import { css } from '@linaria/core';

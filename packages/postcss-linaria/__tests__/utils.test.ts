@@ -163,6 +163,29 @@ describe('createPlaceholder', () => {
     }
   );
 
+  it.each([
+    'css`.${title}:hover { color: red; }`',
+    'css`#${id}::before { content: ""; }`',
+    'css`.col-${a}:hover { color: red; }`',
+  ])(
+    'should not treat a prefixed selector followed by a pseudo-class/element as a property: %s',
+    (sourceAsString) => {
+      const indexAfterExpression = sourceAsString.indexOf('}') + 1;
+      expect(
+        createPlaceholder(0, sourceAsString, indexAfterExpression)
+      ).toEqual(`${placeholderText}0`);
+    }
+  );
+
+  it('should keep property placeholder for @media feature expression', () => {
+    const sourceAsString =
+      'css`@media (${feature}: 100px) { .a { color: red; } }`';
+    const indexAfterExpression = sourceAsString.indexOf('}') + 1;
+    expect(createPlaceholder(0, sourceAsString, indexAfterExpression)).toEqual(
+      `--${placeholderText}0`
+    );
+  });
+
   it('should create a placeholder for a property expression', () => {
     const expressionCounter = 0;
     const sourceAsString = `
