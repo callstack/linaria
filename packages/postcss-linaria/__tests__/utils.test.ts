@@ -97,7 +97,9 @@ describe('createPlaceholder', () => {
     ['css`@media (min-width: ${bp}) { color: red; }`', `${placeholderText}0`],
     ['css`div:${pseudo} { color: red; }`', `${placeholderText}0`],
     ['css`div:nth-child(${n}) { color: red; }`', `${placeholderText}0`],
+    ['css`li:nth-child(2n + ${n}) { color: red; }`', `${placeholderText}0`],
     ['css`div:lang(${lang}) { color: red; }`', `${placeholderText}0`],
+    ['css`div:lang(en, ${lang}) { color: red; }`', `${placeholderText}0`],
     ['css`div:dir(${dir}) { color: red; }`', `${placeholderText}0`],
   ])(
     'should not prefix a dot for prefixed or at-rule expressions: %s',
@@ -105,6 +107,21 @@ describe('createPlaceholder', () => {
       const indexAfterExpression = sourceAsString.indexOf('}') + 1;
       const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
       expect(result).toEqual(expected);
+    }
+  );
+
+  it.each([
+    'css`li:nth-child(${a}n + ${b}) { color: red; }`',
+    'css`li:nth-child(${fn()}n + ${b}) { color: red; }`',
+  ])(
+    'should not prefix a dot for a second expression inside :nth-child(): %s',
+    (sourceAsString) => {
+      const firstIndexAfterExpression = sourceAsString.indexOf('}') + 1;
+      const secondIndexAfterExpression =
+        sourceAsString.indexOf('}', firstIndexAfterExpression) + 1;
+      expect(
+        createPlaceholder(1, sourceAsString, secondIndexAfterExpression)
+      ).toEqual(`${placeholderText}1`);
     }
   );
 
@@ -123,12 +140,26 @@ describe('createPlaceholder', () => {
     'css`div${Title} { color: red; }`',
     'css`&:not(${Title}) { color: red; }`',
     'css`:is(${Title}) { color: red; }`',
+    'css`li:nth-child(2n + 1 of ${Title}) { color: red; }`',
   ])(
     'should keep dot prefix for compound and selector-list pseudo-class expressions: %s',
     (sourceAsString) => {
       const indexAfterExpression = sourceAsString.indexOf('}') + 1;
       const result = createPlaceholder(0, sourceAsString, indexAfterExpression);
       expect(result).toEqual(`.${placeholderText}0`);
+    }
+  );
+
+  it.each([
+    'css`@keyframes ${name} { from { opacity: 0; } } ${Sel} { color: blue; }`',
+    'css`@media (min-width: ${bp}) { color: red; } ${Sel} { color: blue; }`',
+  ])(
+    'should keep dot prefix for a selector after a closed at-rule block on the same line: %s',
+    (sourceAsString) => {
+      const indexAfterExpression = sourceAsString.indexOf('${Sel}') + 6;
+      expect(
+        createPlaceholder(1, sourceAsString, indexAfterExpression)
+      ).toEqual(`.${placeholderText}1`);
     }
   );
 

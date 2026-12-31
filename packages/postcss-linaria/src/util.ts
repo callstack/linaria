@@ -28,13 +28,43 @@ const getExpressionStartInLine = (
       depth += 1;
     } else if (line[i] === '{') {
       depth -= 1;
-      if (depth === 0 && line[i - 1] === '$') {
-        return i - 1;
+      if (depth === 0) {
+        return line[i - 1] === '$' ? i - 1 : -1;
       }
     }
   }
 
   return -1;
+};
+
+const isInsideNonSelectorFunctionalPseudo = (prelude: string) => {
+  let parenDepth = 0;
+  let argsOutsideExprs = '';
+
+  for (let i = prelude.length - 1; i >= 0; i -= 1) {
+    const ch = prelude[i];
+    if (ch === '}') {
+      const prevExprStart = getExpressionStartInLine(prelude, i + 1);
+      if (prevExprStart !== -1) {
+        i = prevExprStart;
+      }
+    } else if (ch === ')') {
+      parenDepth += 1;
+    } else if (ch === '(') {
+      if (parenDepth > 0) {
+        parenDepth -= 1;
+      } else {
+        if (!/:(?:nth-[a-z-]+|lang|dir)\($/.test(prelude.slice(0, i + 1))) {
+          return false;
+        }
+        return !/(?:^|\s)of(?:\s|$)/.test(argsOutsideExprs);
+      }
+    } else if (parenDepth === 0) {
+      argsOutsideExprs = ch + argsOutsideExprs;
+    }
+  }
+
+  return false;
 };
 
 const hasSelectorPrefixOrAtRule = (
@@ -67,7 +97,7 @@ const hasSelectorPrefixOrAtRule = (
   const prelude = beforeExpr.slice(segmentStart);
   return (
     /[.#:[="'_-]$/.test(prelude) ||
-    /:(?:nth-[a-z-]+|lang|dir)\($/.test(prelude) ||
+    isInsideNonSelectorFunctionalPseudo(prelude) ||
     /^\s*@/.test(prelude)
   );
 };
