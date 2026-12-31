@@ -1,26 +1,178 @@
 const getLine = (sourceAsString: string, indexAfterExpression: number) => {
-  const begginningOfLineIndex =
-    sourceAsString.lastIndexOf('\n', indexAfterExpression) || 0;
-  const endOfLineIndex =
-    sourceAsString.indexOf('\n', indexAfterExpression - 1) || Infinity;
+  const lastNewlineIndex = sourceAsString.lastIndexOf(
+    '\n',
+    indexAfterExpression
+  );
+  const beginningOfLineIndex = lastNewlineIndex === -1 ? 0 : lastNewlineIndex;
+  const nextNewlineIndex = sourceAsString.indexOf(
+    '\n',
+    indexAfterExpression - 1
+  );
+  const endOfLineIndex = nextNewlineIndex === -1 ? Infinity : nextNewlineIndex;
   const indexAfterExpressionInLine =
-    indexAfterExpression - begginningOfLineIndex;
+    indexAfterExpression - beginningOfLineIndex;
   return {
-    line: sourceAsString.substring(begginningOfLineIndex, endOfLineIndex + 1),
+    line: sourceAsString.substring(beginningOfLineIndex, endOfLineIndex + 1),
     indexAfterExpressionInLine,
   };
 };
 
+const getExpressionStart = (
+  sourceAsString: string,
+  indexAfterExpression: number
+) => {
+  let depth = 0;
+
+  for (let i = indexAfterExpression - 1; i >= 0; i -= 1) {
+    if (sourceAsString[i] === '}') {
+      depth += 1;
+    } else if (sourceAsString[i] === '{') {
+      depth -= 1;
+      if (depth === 0) {
+        return sourceAsString[i - 1] === '$' ? i - 1 : -1;
+      }
+    }
+  }
+
+  return -1;
+};
+
+const isInsideNonSelectorFunctionalPseudo = (prelude: string) => {
+  let parenDepth = 0;
+  let argsOutsideExprs = '';
+
+  for (let i = prelude.length - 1; i >= 0; i -= 1) {
+    const ch = prelude[i];
+    if (ch === '}') {
+      const prevExprStart = getExpressionStart(prelude, i + 1);
+      if (prevExprStart !== -1) {
+        i = prevExprStart;
+      }
+    } else if (ch === ')') {
+      parenDepth += 1;
+    } else if (ch === '(') {
+      if (parenDepth > 0) {
+        parenDepth -= 1;
+      } else {
+        if (!/:(?:nth-[a-z-]+|lang|dir)\($/.test(prelude.slice(0, i + 1))) {
+          return false;
+        }
+        return !/(?:^|\s)of(?:\s|$)/.test(argsOutsideExprs);
+      }
+    } else if (parenDepth === 0) {
+      argsOutsideExprs = ch + argsOutsideExprs;
+    }
+  }
+
+  return false;
+};
+
+const getExpressionPrelude = (
+  sourceAsString: string,
+  indexAfterExpression: number
+) => {
+  const exprStart = getExpressionStart(sourceAsString, indexAfterExpression);
+  if (exprStart === -1) {
+    return null;
+  }
+
+  let segmentStart = 0;
+  for (let i = exprStart - 1; i >= 0; i -= 1) {
+    const ch = sourceAsString[i];
+    if (ch === '}') {
+      const prevExprStart = getExpressionStart(sourceAsString, i + 1);
+      if (prevExprStart !== -1) {
+        i = prevExprStart;
+      } else {
+        segmentStart = i + 1;
+        break;
+      }
+    } else if (ch === '`' || ch === '{' || ch === ';') {
+      segmentStart = i + 1;
+      break;
+    }
+  }
+
+  return sourceAsString.slice(segmentStart, exprStart);
+};
+
+const hasSelectorPrefix = (prelude: string) => /[.#:[="'_-]$/.test(prelude);
+
+const isAtRulePrelude = (prelude: string) =>
+  /(?:^|\n)\s*@/.test(prelude.replace(/\/\*[\s\S]*?\*\//g, ''));
+
+const hasSelectorPrefixOrAtRule = (
+  sourceAsString: string,
+  indexAfterExpression: number
+) => {
+  const prelude = getExpressionPrelude(sourceAsString, indexAfterExpression);
+  if (prelude === null) {
+    return false;
+  }
+
+  return (
+    hasSelectorPrefix(prelude) ||
+    isInsideNonSelectorFunctionalPseudo(prelude) ||
+    isAtRulePrelude(prelude)
+  );
+};
+
+const hasSelectorBlock = (restOfLine: string) => {
+  let hasOpenBrace = false;
+  let exprDepth = 0;
+
+  for (let i = 0; i < restOfLine.length; i += 1) {
+    if (exprDepth === 0 && restOfLine[i] === '\\') {
+      i += 1;
+    } else if (restOfLine[i] === '$' && restOfLine[i + 1] === '{') {
+      exprDepth += 1;
+      i += 1;
+    } else if (exprDepth > 0) {
+      if (restOfLine[i] === '{') {
+        exprDepth += 1;
+      } else if (restOfLine[i] === '}') {
+        exprDepth -= 1;
+      }
+    } else if (restOfLine[i] === '`') {
+      return false;
+    } else if (restOfLine[i] === '{') {
+      hasOpenBrace = true;
+    } else if (restOfLine[i] === '}') {
+      return hasOpenBrace;
+    } else if (restOfLine[i] === ';' && !hasOpenBrace) {
+      return false;
+    }
+  }
+
+  return hasOpenBrace;
+};
+
 const isSelector = (sourceAsString: string, indexAfterExpression: number) => {
-  const { line } = getLine(sourceAsString, indexAfterExpression);
-  const isSingleLineRule =
-    line.indexOf('{', indexAfterExpression) > 0 &&
-    line.indexOf('}', indexAfterExpression) > 0;
-  return isSingleLineRule || /\{\r?\n$/.test(line);
+  if (hasSelectorPrefixOrAtRule(sourceAsString, indexAfterExpression)) {
+    return false;
+  }
+  const { line, indexAfterExpressionInLine } = getLine(
+    sourceAsString,
+    indexAfterExpression
+  );
+  return hasSelectorBlock(line.slice(indexAfterExpressionInLine));
 };
 
 const isProperty = (sourceAsString: string, indexAfterExpression: number) => {
-  return sourceAsString[indexAfterExpression] === ':';
+  if (sourceAsString[indexAfterExpression] !== ':') {
+    return false;
+  }
+  const prelude = getExpressionPrelude(sourceAsString, indexAfterExpression);
+  if (prelude !== null && hasSelectorPrefix(prelude)) {
+    const { line, indexAfterExpressionInLine } = getLine(
+      sourceAsString,
+      indexAfterExpression
+    );
+    if (hasSelectorBlock(line.slice(indexAfterExpressionInLine))) {
+      return false;
+    }
+  }
+  return true;
 };
 
 // no ':' or '{' on the line
