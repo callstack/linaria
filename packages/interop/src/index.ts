@@ -1,11 +1,9 @@
 import type core from '@babel/core';
 import type { NodePath } from '@babel/traverse';
 import type {
-  Expression,
   Identifier,
   MemberExpression,
   TaggedTemplateExpression,
-  V8IntrinsicIdentifier,
 } from '@babel/types';
 
 export declare type Core = typeof core;
@@ -42,27 +40,15 @@ export default (
   return {
     visitor: {
       TaggedTemplateExpression(path: NodePath<TaggedTemplateExpression>) {
-        const tag = path.get('tag');
-        let identifier: NodePath<Expression | V8IntrinsicIdentifier> | null =
-          null;
-        if (tag.isIdentifier()) {
-          identifier = tag;
-        } else if (tag.isMemberExpression()) {
-          identifier = tag.get('object');
-        } else if (tag.isCallExpression()) {
-          identifier = tag.get('callee');
-        } else {
-          return;
-        }
-
-        if (identifier.isMemberExpression()) {
-          const obj = identifier.get('object');
-          // it's something like styled().attrs()
-          if (obj.isCallExpression()) {
-            identifier = obj.get('callee');
-          } else if (obj.isMemberExpression()) {
-            identifier = obj.get('object');
-          }
+        let identifier: NodePath = path.get('tag');
+        // find `styled` in chains like styled(Cmp).withConfig().attrs()
+        while (
+          identifier.isMemberExpression() ||
+          identifier.isCallExpression()
+        ) {
+          identifier = identifier.isMemberExpression()
+            ? identifier.get('object')
+            : identifier.get('callee');
         }
 
         if (!identifier.isIdentifier()) {
