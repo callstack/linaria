@@ -119,4 +119,40 @@ describe('styled-components', () => {
 
     expect(code).toMatchSnapshot();
   });
+
+  it.each([
+    'styled.h1.withConfig({}).attrs({})',
+    "styled('h1').withConfig({}).attrs({})",
+    'styled(Cmp).attrs({}).attrs({})',
+    'styled(Cmp).withConfig({}).attrs({}).attrs({})',
+  ])('%s', (tag) => {
+    const code = getCode(`
+    import styled from "styled-components";
+    import Cmp from "./Cmp";
+    import Title from "./Title";
+
+    export default ${tag}\`
+      & > ${'${Title}'} {
+        color: red;
+      }
+    \`;
+  `);
+
+    expect(code).toMatchSnapshot();
+  });
+
+  it('keeps chained calls of other libraries', () => {
+    const code = getCode(`
+    import styled from "other-library";
+    import Title from "./Title";
+
+    export default styled.h1.withConfig({}).attrs({})\`
+      & > ${'${Title}'} {
+        color: red;
+      }
+    \`;
+  `);
+
+    expect(code).toMatchSnapshot();
+  });
 });
