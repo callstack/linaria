@@ -526,6 +526,92 @@ test('puts keyframes used only by other rules into other', () => {
   );
 });
 
+test('puts vendor-prefixed keyframes where the unprefixed ones go', () => {
+  const css = dedent`
+    .linaria { -webkit-animation: spin 1s; animation: spin 1s; }
+    .other { -webkit-animation: fade 1s; animation: fade 1s; }
+    @-webkit-keyframes spin { to { opacity: 1; } }
+    @keyframes spin { to { opacity: 1; } }
+    @-webkit-keyframes fade { to { opacity: 0; } }
+    @keyframes fade { to { opacity: 0; } }
+  `;
+  const { critical, other } = collect(html, css);
+
+  expect(critical).toBe(
+    [
+      '.linaria { -webkit-animation: spin 1s; animation: spin 1s; }',
+      '@-webkit-keyframes spin { to { opacity: 1; } }',
+      '@keyframes spin { to { opacity: 1; } }',
+    ].join('\n')
+  );
+  expect(other).toBe(
+    [
+      '.other { -webkit-animation: fade 1s; animation: fade 1s; }',
+      '@-webkit-keyframes fade { to { opacity: 0; } }',
+      '@keyframes fade { to { opacity: 0; } }',
+    ].join('\n')
+  );
+});
+
+test.each(['@keyframes', '@-webkit-keyframes'])(
+  'splits an at-rule that only has %s, and keeps it around them',
+  (name) => {
+    const css = dedent`
+      .linaria { animation: spin 1s; }
+      .other { animation: fade 1s; }
+      @supports (display: grid) {
+        ${name} spin { to { opacity: 1; } }
+        ${name} fade { to { opacity: 0; } }
+      }
+    `;
+    const { critical, other } = collect(html, css);
+
+    expect(critical).toBe(
+      [
+        '.linaria { animation: spin 1s; }',
+        '@supports (display: grid) {',
+        `  ${name} spin { to { opacity: 1; } }`,
+        '}',
+      ].join('\n')
+    );
+    expect(other).toBe(
+      [
+        '.other { animation: fade 1s; }',
+        '@supports (display: grid) {',
+        `  ${name} fade { to { opacity: 0; } }`,
+        '}',
+      ].join('\n')
+    );
+  }
+);
+
+test('does not leave nested at-rules emptied by the split of keyframes', () => {
+  const css = dedent`
+    .linaria { animation: spin 1s; }
+    @supports (display: grid) {
+      @media (min-width: 1px) { @keyframes spin { to { opacity: 1; } } }
+      @media (min-width: 2px) { @keyframes fade { to { opacity: 0; } } }
+    }
+  `;
+  const { critical, other } = collect(html, css);
+
+  expect(critical).toBe(
+    [
+      '.linaria { animation: spin 1s; }',
+      '@supports (display: grid) {',
+      '  @media (min-width: 1px) { @keyframes spin { to { opacity: 1; } } }',
+      '}',
+    ].join('\n')
+  );
+  expect(other).toBe(
+    [
+      '@supports (display: grid) {',
+      '  @media (min-width: 2px) { @keyframes fade { to { opacity: 0; } } }',
+      '}',
+    ].join('\n')
+  );
+});
+
 test('keeps top-level at-rules without rules in other, in stylesheet order', () => {
   const css = dedent`
     @import url("theme.css");
