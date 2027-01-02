@@ -389,4 +389,12 @@ describe('parse', () => {
     expect(ast.raws).toEqual({});
     expect(ast.nodes.length).toEqual(0);
   });
+
+  it('should return empty document for errors babel can recover from', () => {
+    const { ast } = createTestAst(
+      'const a = 1; const a = 2; css`a { b: c; }`;'
+    );
+    expect(ast.type).toEqual('document');
+    expect(ast.nodes.length).toEqual(0);
+  });
 });
