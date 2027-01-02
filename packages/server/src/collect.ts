@@ -19,6 +19,9 @@ function escapeRegex(string: string) {
   return string.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&');
 }
 
+// Keyframes can have a vendor prefix: by default the CSS built by Linaria has `@-webkit-keyframes` next to `@keyframes`
+const KEYFRAMES_NAME = /^(?:-\w+-)?keyframes$/;
+
 const extractClassesFromHtml = (
   html: string,
   ignoredClasses: string[]
@@ -100,7 +103,7 @@ export default function collect(
   const hasRules = (atRule: AtRule): boolean =>
     atRule.nodes?.some((child) =>
       child.type === 'rule'
-        ? atRule.name !== 'keyframes'
+        ? !KEYFRAMES_NAME.test(atRule.name)
         : child.type === 'atrule' && hasRules(child)
     ) ?? false;
 
@@ -110,7 +113,7 @@ export default function collect(
     atRule.each((child: ChildNode) => {
       if (
         child.type === 'atrule' &&
-        child.name !== 'keyframes' &&
+        !KEYFRAMES_NAME.test(child.name) &&
         hasRules(child)
       ) {
         keepOnly(child, keepCritical);
@@ -124,7 +127,7 @@ export default function collect(
   };
 
   const handleAtRule = (rule: AtRule) => {
-    if (rule.name === 'keyframes') {
+    if (KEYFRAMES_NAME.test(rule.name)) {
       return;
     }
 
@@ -165,7 +168,7 @@ export default function collect(
     if (
       rule.parent &&
       'name' in rule.parent &&
-      (rule.parent as { name: string }).name === 'keyframes'
+      KEYFRAMES_NAME.test((rule.parent as { name: string }).name)
     ) {
       return;
     }
@@ -211,6 +214,30 @@ export default function collect(
     });
   });
 
+  // Removes from an at-rule without other rules the keyframes that do not belong to one output, with the nested
+  // at-rules this leaves empty. Returns whether any keyframes are left.
+  const keepKeyframes = (atRule: AtRule, keepCritical: boolean): boolean => {
+    let hasKeyframes = false;
+    atRule.each((child: ChildNode) => {
+      if (child.type !== 'atrule') {
+        return;
+      }
+      if (KEYFRAMES_NAME.test(child.name)) {
+        if (animations.has(child.params) === keepCritical) {
+          hasKeyframes = true;
+        } else {
+          child.remove();
+        }
+      } else if (child.nodes?.length) {
+        hasKeyframes = keepKeyframes(child, keepCritical) || hasKeyframes;
+        if (!child.nodes.length) {
+          child.remove();
+        }
+      }
+    });
+    return hasKeyframes;
+  };
+
   // Keyframes are looked up only where they used to stay in the stylesheet: in top-level at-rules that were not
   // handled. Top-level rules and handled at-rules leave the stylesheet with their contents.
   const keyframes: AtRule[] = [];
@@ -219,7 +246,7 @@ export default function collect(
     if (node.type !== 'atrule' || handledTopLevelAtRules.has(node)) {
       return;
     }
-    if (node.name === 'keyframes') {
+    if (KEYFRAMES_NAME.test(node.name)) {
       if (animations.has(node.params)) {
         keyframes.push(node);
       } else {
@@ -227,17 +254,17 @@ export default function collect(
         otherNodes.push(node);
       }
     } else if (node.name !== 'font-face') {
-      let hasKeyframes = false;
-      node.walkAtRules('keyframes', (rule) => {
-        hasKeyframes = true;
-        if (animations.has(rule.params)) {
-          keyframes.push(rule);
-        }
-      });
+      // Keyframes stay in the at-rules that enclose them, so an at-rule with both kinds of them is split
+      const criticalRule = node.clone();
+      const hasCriticalKeyframes = keepKeyframes(criticalRule, true);
+      const hasOtherKeyframes = keepKeyframes(node, false);
+      if (hasCriticalKeyframes) {
+        keyframes.push(criticalRule);
+      }
       // At-rules without rules of their own (@import, @property, @counter-style...) are not visited by walkRules.
       // At-rules whose nested at-rules were all moved out are left with comments at most: there is nothing to keep.
       const isEmptied = node.nodes?.every((child) => child.type === 'comment');
-      if (!hasKeyframes && !isEmptied) {
+      if (hasOtherKeyframes || (!hasCriticalKeyframes && !isEmptied)) {
         otherNodes.push(node);
       }
     }
