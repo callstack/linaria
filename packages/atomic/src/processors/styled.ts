@@ -1,3 +1,4 @@
+import { toValidCSSIdentifier } from '@wyw-in-js/processor-utils';
 import type {
   Rules,
   SourceLocation,
@@ -74,7 +75,8 @@ export default class AtomicStyledProcessor extends StyledProcessor {
   ): string {
     const id = this.getCustomVariableId(source, unit, precedingCss);
     if (id) {
-      return id;
+      // the name always follows `--`, so a leading digit is valid and is kept
+      return toValidCSSIdentifier(`--${id}`).slice(2);
     }
 
     const context = this.getVariableContext(source, unit, precedingCss);

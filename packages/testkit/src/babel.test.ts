@@ -388,6 +388,58 @@ describe('strategy shaker', () => {
     expect(metadata).toMatchSnapshot();
   });
 
+  it.each([
+    ['string', '[componentName].[valueSlug]'],
+    [
+      'fn',
+      (context: { componentName: string; valueSlug: string }) =>
+        `${context.componentName}.${context.valueSlug}`,
+    ],
+  ])(
+    'replaces invalid characters in variableNameSlug passed as %s',
+    async (_, variableNameSlug) => {
+      const { code, metadata } = await transform(
+        dedent`
+    import { styled as atomicStyled } from '@linaria/atomic';
+    import { styled } from '@linaria/react';
+
+    export const Title = styled('h1')\`
+      font-size: ${'${props => props.size}px'};
+    \`;
+
+    export const Body = atomicStyled('h1')\`
+      font-size: ${'${props => props.size}px'};
+    \`;
+`,
+        [evaluator, { variableNameSlug }]
+      );
+
+      expect(code).toContain('"Title_1qqvhyq": [');
+      expect(code).toContain('"Body_1qqvhyq": [');
+      expect(metadata.wywInJS.cssText).toContain('var(--Title_1qqvhyq)');
+      expect(metadata.wywInJS.cssText).toContain('var(--Body_1qqvhyq)');
+    }
+  );
+
+  it('keeps a leading digit of variableNameSlug in atomic styled', async () => {
+    const { code, metadata } = await transform(
+      dedent`
+    import { styled } from '@linaria/atomic';
+
+    export const Body = styled('h1')\`
+      font-size: ${'${props => props.size}px'};
+      color: ${'${props => props.color}'};
+    \`;
+`,
+      [evaluator, { variableNameSlug: '[index]-[componentName]' }]
+    );
+
+    expect(code).toContain('"0-Body": [');
+    expect(code).toContain('"1-Body": [');
+    expect(metadata.wywInJS.cssText).toContain('font-size:var(--0-Body)');
+    expect(metadata.wywInJS.cssText).toContain('color:var(--1-Body)');
+  });
+
   it('handles val in variableNameConfig', async () => {
     const { code, metadata } = await transform(
       dedent`
