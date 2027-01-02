@@ -40,6 +40,39 @@ describe('stylelint', () => {
     expect(result.errored).toEqual(false);
   });
 
+  it.each([
+    ['decorated.ts', '@register class Theme {}'],
+    ['exported.ts', 'export @register class Theme {}'],
+    ['parameter.ts', 'class Theme { constructor(@Inject(Api) api: Api) {} }'],
+    [
+      'exported-parameter.ts',
+      'export @register class Theme { constructor(@Inject(Api) api: Api) {} }',
+    ],
+    ['accessor.ts', 'class Theme { accessor color = "red"; }'],
+    ['theme.ts', 'const color = <string>value;'],
+    ['theme.mts', 'const color = <string>value;'],
+    ['theme.cts', 'const color = <string>value;'],
+    ['theme.tsx', 'const element = <div />;'],
+    ['octal.js', 'const mode = 0755;'],
+    ['reserved.js', "var package = require('./package.json');"],
+  ])('should lint and fix styles in %s', async (codeFilename, prefix) => {
+    const code = `${prefix}\ncss\`.foo { COLOR: #fff; }\`;`;
+    const options = {
+      code,
+      codeFilename,
+      config: {
+        customSyntax: postcssLinaria,
+        rules: { 'color-hex-length': 'long' },
+      } as Config,
+    };
+
+    const result = await stylelint.lint(options);
+    expect(result.errored).toBe(true);
+
+    const fixed = await stylelint.lint({ ...options, fix: true });
+    expect(fixed.output).toEqual(code.replace('#fff', '#ffffff'));
+  });
+
   it('should be fixable by stylelint', async () => {
     const source = `
       css\`

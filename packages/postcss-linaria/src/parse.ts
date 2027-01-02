@@ -1,4 +1,8 @@
-import { parse as babelParse } from '@babel/parser';
+import {
+  parse as babelParse,
+  type ParserOptions,
+  type ParserPlugin,
+} from '@babel/parser';
 import type { NodePath } from '@babel/traverse';
 import traverse from '@babel/traverse';
 import type { Identifier, TaggedTemplateExpression } from '@babel/types';
@@ -122,17 +126,46 @@ export const parse: Parser<Root | Document> = (
   const doc = new Document();
   const sourceAsString = source.toString();
 
+  const plugins: ParserPlugin[] = [
+    'typescript',
+    'decorators',
+    'decoratorAutoAccessors',
+  ];
+  // JSX would interpret angle-bracket type assertions as opening tags.
+  if (!/\.[cm]?ts$/i.test(opts?.from ?? '')) {
+    plugins.push('jsx');
+  }
+
+  const parserOptions: ParserOptions = {
+    sourceType: 'unambiguous',
+    plugins,
+    ranges: true,
+  };
+
   // avoid error spam (and vscode error toasts) if babel can't parse doc
   // allows user to type new code without constant warnings
   let ast;
   try {
-    ast = babelParse(sourceAsString, {
-      sourceType: 'unambiguous',
-      plugins: ['typescript', 'jsx'],
-      ranges: true,
-    });
+    ast = babelParse(sourceAsString, parserOptions);
   } catch {
-    return doc;
+    // Babel reports parameter decorators as an error but still parses them, and
+    // `decorators-legacy` would reject `export @decorator class {}` instead.
+    // Recovery is only a fallback: it keeps Babel from retrying as a script.
+    try {
+      ast = babelParse(sourceAsString, {
+        ...parserOptions,
+        errorRecovery: true,
+      });
+    } catch {
+      return doc;
+    }
+    if (
+      ast.errors.some(
+        ({ reasonCode }) => reasonCode !== 'UnsupportedParameterDecorator'
+      )
+    ) {
+      return doc;
+    }
   }
   const extractedStyles = new Set<TaggedTemplateExpression>();
 
